@@ -319,6 +319,39 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .editor mark.cdx-marker{background:#fff3a3;color:#222}
 .ce-popover,.ce-inline-toolbar,.ce-popover__container,.ce-conversion-toolbar,.tc-popover{color:#1d1d1f}
 .ce-block--selected .ce-block__content{background:var(--accent-soft)}
+
+/* ---------- 일정 ---------- */
+.cell.hl{background:color-mix(in srgb,var(--hl) 13%,var(--panel))}
+.cell.hl.other{background:color-mix(in srgb,var(--hl) 7%,var(--panel))}
+.evs{display:flex;flex-direction:column;gap:2px;margin:0 -6px 3px}
+.ev{display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.5;padding:1px 6px;margin:0 6px;border-radius:4px;cursor:pointer;
+  background:color-mix(in srgb,var(--ec) 20%,var(--panel));border-left:3px solid var(--ec);color:var(--text);white-space:nowrap;overflow:hidden}
+.ev:hover{background:color-mix(in srgb,var(--ec) 32%,var(--panel))}
+.ev .et{overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.ev .tm{font-size:11px;opacity:.8;flex:none}
+.ev.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0;border-left-color:transparent}
+.ev.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.ev.cl .et{opacity:.75}
+.cell-adds{display:flex;gap:2px}
+.d-evs{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.d-evs .ev{margin:0;font-size:13px;padding:5px 10px;white-space:normal}
+.d-evs .ev .meta{margin-left:auto;font-size:11.5px;opacity:.8;white-space:nowrap}
+.ev-memo{font-size:12px;opacity:.8;white-space:pre-wrap;margin-top:2px}
+.evmodal{z-index:45}
+.evcard{width:min(460px,100%)}
+.evcard label.fl{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+.evcard input[type=text],.evcard textarea{width:100%;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:7px 10px;outline:none}
+.evcard input[type=text]:focus,.evcard textarea:focus{border-color:var(--accent)}
+.evcard textarea{min-height:64px;resize:vertical}
+.evcard .dates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.evcard input[type=date],.evcard input[type=time]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:28px;height:28px;border-radius:50%;background:var(--ec);border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.sw.on{border-color:var(--panel);box-shadow:0 0 0 2px var(--ec)}
+.evcard .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}
+.evcard .m-foot{justify-content:space-between;gap:8px}
+.evcard .m-foot .r{display:flex;gap:8px}
+.btn.danger{color:var(--sun);border-color:color-mix(in srgb,var(--sun) 40%,transparent)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <!-- 메모 블록 편집기 (Editor.js) -->
@@ -336,6 +369,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
   <main class="main" id="main"></main>
 </div>
 <div class="modal" id="modal" hidden></div>
+<div class="modal evmodal" id="evmodal" hidden></div>
 <div class="pop" id="pop" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -421,12 +455,13 @@ const displayId = u => { const e = (u && u.email) || ''; return e.endsWith('@'+I
 
 // ---------- 상태 ----------
 let sb = null, user = null;
-const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[] };
+const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{} };
 //   todos  : { 'YYYY-MM-DD': [할 일] }      (보고 있는 달만 불러옴)
 //   checks : [체크리스트 항목]              (전부 불러옴)
 //   rlogs  : { 'YYYY-MM-DD': { routineId: logId } }  (최근 14일)
 //   recurring: [고정업무], reclogs: { 'YYYY-MM-DD': { recurringId: logId } } (보고 있는 달)
 //   pages  : [메모 페이지] (내 섹션)
+//   events : { id: 일정 }  (보고 있는 달과 겹치는 일정)
 const loaded = new Set(), fetching = new Set();
 const now = new Date();
 const view = {
@@ -572,7 +607,7 @@ async function signUp(id, pw){
 
 async function startApp(session, fromLogin){
   user = session.user;
-  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[] });
+  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{} });
   const t = new Date();
   Object.assign(view, { page:'calendar', sectionId:null, year:t.getFullYear(), month:t.getMonth(),
                         selected:todayStr(), adding:null, editing:null, expanded:null, recForm:null, pageId:null });
@@ -627,12 +662,15 @@ async function ensureMonth(y, m, force=false){
   if(!force && (loaded.has(key) || fetching.has(key))) return;
   fetching.add(key);
   const [s, e] = gridRange(y, m);
-  const [t, rl] = await Promise.all([
+  const [t, rl, ev] = await Promise.all([
     sb.from('todos').select(TODO_COLS).gte('date',s).lte('date',e).order('created_at'),
-    sb.from('recurring_logs').select('id,recurring_id,date').gte('date',s).lte('date',e)
+    sb.from('recurring_logs').select('id,recurring_id,date').gte('date',s).lte('date',e),
+    sb.from('events').select('id,title,start_date,end_date,time,color,highlight,memo,created_at').lte('start_date',e).gte('end_date',s)
   ]);
   fetching.delete(key);
-  if(t.error || rl.error){ reportError(t.error || rl.error); return; }
+  if(t.error || rl.error || ev.error){ reportError(t.error || rl.error || ev.error); return; }
+  for(const id in state.events){ const x = state.events[id]; if(x.start_date <= e && x.end_date >= s) delete state.events[id]; }
+  for(const x of ev.data) state.events[x.id] = x;
   for(const d in state.todos) if(d >= s && d <= e) delete state.todos[d];
   for(const r of t.data) (state.todos[r.date] ||= []).push({...r, created:Date.parse(r.created_at)});
   for(const d in state.reclogs) if(d >= s && d <= e) delete state.reclogs[d];
@@ -746,6 +784,22 @@ const Routines = {
     else { const lid = newId(); day[r.id] = lid; sync(sb.from('routine_logs').insert({ id:lid, routine_id:r.id, date })); }
   }
 };
+// --- 일정 ---
+const EV_COLORS = { red:['#e5484d','빨강'], orange:['#f76b15','주황'], yellow:['#e2b203','노랑'], green:['#30a46c','초록'],
+                    blue:['#0090ff','파랑'], purple:['#8e4ec6','보라'], gray:['#8b8d98','회색'] };
+const evColor = c => (EV_COLORS[c] || EV_COLORS.blue)[0];
+const eventsOn = ds => Object.values(state.events).filter(x=>x.start_date <= ds && x.end_date >= ds)
+  .sort((a,b)=> ((b.end_date>b.start_date) - (a.end_date>a.start_date)) || a.start_date.localeCompare(b.start_date) || (a.time||'~').localeCompare(b.time||'~') || a.created_at.localeCompare(b.created_at));
+const Events = {
+  save(f){
+    const row = { title:f.title, start_date:f.start_date, end_date:f.end_date, time:f.time, color:f.color, highlight:f.highlight, memo:f.memo };
+    if(f.id && state.events[f.id]){ Object.assign(state.events[f.id], row); sync(sb.from('events').update(row).eq('id', f.id)); }
+    else { const id = newId(); state.events[id] = { id, ...row, created_at:new Date().toISOString() }; sync(sb.from('events').insert({ id, ...row })); }
+  },
+  remove(id){ delete state.events[id]; sync(sb.from('events').delete().eq('id', id)); }
+};
+function evRange(x){ return x.start_date===x.end_date ? short(x.start_date) : `${short(x.start_date)} ~ ${short(x.end_date)}`; }
+
 // --- 고정업무 ---
 const isWork = ds => { const d = parse(ds); return d.getDay()!==0 && d.getDay()!==6 && !HOLIDAYS[ds]; };
 function nominal(r, ds){                 // 휴일 조정 전, 규칙상 해당하는 날인가
@@ -930,16 +984,24 @@ function renderCalendar(){
     const inMonth = d.getMonth()===month;
     if(inMonth){ mTotal += total; mDone += done; }
     const hol = HOLIDAYS[ds];
-    const cls = ['cell', !inMonth&&'other', ds===today&&'today', ds===view.selected&&'selected',
+    const evs = eventsOn(ds);
+    const hlEv = evs.find(x=>x.highlight);
+    const cls = ['cell', hlEv&&'hl', !inMonth&&'other', ds===today&&'today', ds===view.selected&&'selected',
       dow===0&&'sun', dow===6&&'sat', hol&&'holiday', total&&done===total&&'alldone'].filter(Boolean).join(' ');
     const add = view.adding===ds
       ? `<div class="addbox"><input type="text" class="add-in" data-date="${ds}" placeholder="할 일 입력 후 Enter"></div>`
-      : `<button class="add" data-act="add">＋ 할 일</button>`;
-    cells += `<div class="${cls}" data-date="${ds}">
+      : `<div class="cell-adds"><button class="add" data-act="add">＋ 할 일</button><button class="add" data-act="addev">＋ 일정</button></div>`;
+    const evHtml = evs.length ? `<div class="evs">${evs.map(x=>{
+      const cl = x.start_date < ds && dow!==0, cr = x.end_date > ds && dow!==6;
+      const title = `${x.title}${x.time?' · '+x.time:''} (${evRange(x)})${x.memo?'\n'+x.memo:''}`;
+      return `<div class="ev ${cl?'cl':''} ${cr?'cr':''}" data-evid="${x.id}" style="--ec:${evColor(x.color)}" title="${esc(title)}">
+        ${x.time && x.start_date===ds ? `<span class="tm">${esc(x.time)}</span>` : ''}<span class="et">${esc(x.title)}</span></div>`;
+    }).join('')}</div>` : '';
+    cells += `<div class="${cls}" data-date="${ds}"${hlEv?` style="--hl:${evColor(hlEv.color)}"`:''}>
       <div class="chead"><span class="dnum">${d.getDate()}</span>
         <span class="hname">${hol?esc(hol):''}</span>
         ${total?`<span class="prog">${done}/${total}</span>`:''}</div>
-      <ul class="todos">${recs.map(r=>recRowCell(r, ds)).join('')}${sorted(list).map(t=>todoRowCell(t, ds)).join('')}</ul>${add}</div>`;
+      ${evHtml}<ul class="todos">${recs.map(r=>recRowCell(r, ds)).join('')}${sorted(list).map(t=>todoRowCell(t, ds)).join('')}</ul>${add}</div>`;
   }
 
   // ☀️ 아침 루틴 (오늘, 안 한 것만)
@@ -978,6 +1040,7 @@ function renderCalendar(){
   const selTodos = state.todos[sel] || [];
   const tDone = selTodos.filter(t=>t.done).length, undone = selTodos.length - tDone;
   const selRecs = recFor(sel);
+  const selEvs = eventsOn(sel);
   const nwd = nextWorkday(sel);
   const ditems = sorted(selTodos).map(t=>{
     const open = view.expanded===t.id;
@@ -998,7 +1061,12 @@ function renderCalendar(){
   }).join('');
   const detailCard = `
     <section class="card">
-      <div class="card-head"><h2>📋 할 일 상세 <span class="muted">${short(sel)}${HOLIDAYS[sel]?' · '+esc(HOLIDAYS[sel]):''}</span></h2></div>
+      <div class="card-head"><h2>📋 할 일 상세 <span class="muted">${short(sel)}${HOLIDAYS[sel]?' · '+esc(HOLIDAYS[sel]):''}</span></h2>
+        <button class="link" data-act2="addev">＋ 일정</button></div>
+      ${selEvs.length ? `<div class="d-evs">${selEvs.map(x=>`
+        <div class="ev" data-evid="${x.id}" style="--ec:${evColor(x.color)}">
+          <div style="min-width:0"><div><span class="et">${esc(x.title)}</span></div>${x.memo?`<div class="ev-memo">${esc(x.memo)}</div>`:''}</div>
+          <span class="meta">${x.time?esc(x.time)+' · ':''}${evRange(x)}</span></div>`).join('')}</div>` : ''}
       <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료 · 할 일을 클릭하면 메모를 적을 수 있어요`:'등록된 할 일이 없어요. 달력 칸의 ＋ 할 일로 추가하세요.'}</div>
       ${undone?`<button class="btn carry-all" data-tact="carryAll">못 끝낸 ${undone}개 → 다음 근무일 ${short(nwd)}로 넘기기</button>`:''}
       ${selTodos.length?`<ul class="dlist">${ditems}</ul>`:''}
@@ -1021,6 +1089,7 @@ function renderCalendar(){
       <button class="btn icon" id="next" title="다음 달">▶</button>
       <button class="btn" id="goToday">오늘</button>
       <button class="btn" id="brief" title="오늘 할 일과 지난 미처리 건 보기">📌 오늘 브리핑</button>
+      <button class="btn" id="newEvent" title="일정 추가">＋ 일정</button>
       <div class="stat">
         ${isLoading?'<span class="loading">불러오는 중…</span>':''}
         <span>이번 달 할 일 <b>${mDone}</b> / ${mTotal} 완료</span>
@@ -1300,6 +1369,65 @@ function renderSectionPage(){
   updatePageMeta();
 }
 
+/* =================== 일정 입력 창 =================== */
+const evModal = document.getElementById('evmodal');
+let evForm = null, evOpenedAt = 0;
+function openEventForm(ev, date){
+  evForm = ev ? { ...ev } : { id:null, title:'', start_date:date||view.selected, end_date:date||view.selected, time:'', color:'blue', highlight:false, memo:'' };
+  renderEventForm();
+  evModal.hidden = false; evOpenedAt = Date.now();
+  document.getElementById('ev-title').focus();
+}
+function renderEventForm(){
+  const f = evForm;
+  evModal.innerHTML = `
+    <form class="modal-card evcard" id="evform" novalidate>
+      <div class="m-head"><h2>${f.id ? '일정 수정' : '새 일정'}</h2><button type="button" class="x" data-evact="close" title="닫기">×</button></div>
+      <label class="fl" for="ev-title">제목</label>
+      <input type="text" id="ev-title" value="${esc(f.title)}" placeholder="예: 팀 회의, 연차, 출장, 보고서 마감" autocomplete="off">
+      <label class="fl">날짜</label>
+      <div class="dates"><input type="date" id="ev-start" value="${f.start_date}"> ~ <input type="date" id="ev-end" value="${f.end_date}">
+        <input type="time" id="ev-time" value="${esc(f.time)}" title="시간 (비우면 종일)"></div>
+      <label class="fl">색상</label>
+      <div class="swatches">${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button type="button" class="sw ${f.color===k?'on':''}" data-evcolor="${k}" style="--ec:${c}" title="${n}"></button>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="ev-hl" ${f.highlight?'checked':''}> 달력 칸 전체를 이 색으로 강조 <span class="muted">(휴가·출장·마감일 등)</span></label>
+      <label class="fl" for="ev-memo">메모</label>
+      <textarea id="ev-memo" placeholder="장소, 참석자 등 (선택)">${esc(f.memo)}</textarea>
+      <div class="m-foot">
+        <div>${f.id ? '<button type="button" class="btn danger" data-evact="del">삭제</button>' : ''}</div>
+        <div class="r"><button type="button" class="btn" data-evact="close">취소</button><button type="submit" class="btn primary">${f.id ? '저장' : '추가'}</button></div>
+      </div>
+    </form>`;
+}
+function readEventForm(){
+  const v = id => document.getElementById(id).value;
+  Object.assign(evForm, { title:v('ev-title').trim(), start_date:v('ev-start'), end_date:v('ev-end'), time:v('ev-time'),
+                          highlight:document.getElementById('ev-hl').checked, memo:v('ev-memo').trim() });
+}
+function closeEventForm(){ evModal.hidden = true; evForm = null; }
+evModal.addEventListener('click', e=>{
+  if(e.target===evModal){ if(Date.now() - evOpenedAt > 500) closeEventForm(); return; }   // 더블클릭의 두 번째 클릭으로 바로 닫히지 않게
+  const c = e.target.closest('[data-evcolor]');
+  if(c){ readEventForm(); evForm.color = c.dataset.evcolor; renderEventForm(); return; }
+  const a = e.target.dataset.evact;
+  if(a==='close') return closeEventForm();
+  if(a==='del' && confirm(`'${evForm.title}' 일정을 삭제할까요?`)){ Events.remove(evForm.id); toast('일정을 삭제했어요'); closeEventForm(); render(); }
+});
+evModal.addEventListener('submit', e=>{
+  e.preventDefault();
+  readEventForm();
+  const f = evForm;
+  if(!f.title){ toast('일정 제목을 입력해 주세요'); return document.getElementById('ev-title').focus(); }
+  if(!f.start_date) f.start_date = todayStr();
+  if(!f.end_date) f.end_date = f.start_date;
+  if(f.end_date < f.start_date) [f.start_date, f.end_date] = [f.end_date, f.start_date];
+  Events.save(f);
+  toast(f.id ? '일정을 수정했어요' : `'${f.title}' 일정을 추가했어요`);
+  closeEventForm(); render();
+});
+evModal.addEventListener('change', e=>{ if(e.target.id==='ev-start'){ const en = document.getElementById('ev-end'); if(en.value < e.target.value) en.value = e.target.value; } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !evModal.hidden){ e.stopImmediatePropagation(); closeEventForm(); } }, true);
+
 /* =================== 오늘 브리핑 팝업 =================== */
 let briefOverdue = [], briefLoading = false;
 function adopt(r){        // 서버에서 받은 할 일을 화면 상태와 같은 객체로 맞춤
@@ -1328,6 +1456,7 @@ function renderBrief(){
   const lateOpen = overdue.filter(t=>!t.done);
   const todays = sorted(state.todos[today] || []);
   const recToday = recFor(today);
+  const evToday = eventsOn(today);
   const tDone = todays.filter(t=>t.done).length + recToday.filter(r=>Recurring.isDone(r, today)).length;
   const tTotal = todays.length + recToday.length;
   const recRow = r => { const d = Recurring.isDone(r, today); return `
@@ -1351,7 +1480,11 @@ function renderBrief(){
         <button class="x" data-bact="close" title="닫기">×</button>
       </div>
       ${briefLoading ? '<div class="empty-msg" style="padding:18px 4px">오늘 할 일을 불러오는 중…</div>' : `
-      ${!overdue.length && !tTotal ? '<div class="done-msg" style="padding:10px 4px 4px">오늘 할 일과 밀린 일이 없어요 🙌</div>' : ''}
+      ${!overdue.length && !tTotal && !evToday.length ? '<div class="done-msg" style="padding:10px 4px 4px">오늘 할 일과 밀린 일이 없어요 🙌</div>' : ''}
+      ${evToday.length ? `<div class="m-sec"><h3>📅 오늘 일정 ${evToday.length}건</h3></div>
+        <div class="d-evs">${evToday.map(x=>`<div class="ev" style="--ec:${evColor(x.color)};cursor:default">
+          <div style="min-width:0"><span class="et">${esc(x.title)}</span>${x.memo?`<div class="ev-memo">${esc(x.memo)}</div>`:''}</div>
+          <span class="meta">${x.time?esc(x.time)+' · ':''}${evRange(x)}</span></div>`).join('')}</div>` : ''}
       ${overdue.length ? `
         <div class="m-sec late"><h3>⏰ 지난 미처리 ${lateOpen.length}건</h3>
           ${lateOpen.length ? '<button class="mini" data-bact="allToday">모두 오늘로 가져오기</button>' : ''}</div>
@@ -1443,6 +1576,10 @@ main.addEventListener('click', e=>{
   if(id==='next') return goMonth(view.year, view.month+1);
   if(id==='goToday'){ const t=new Date(); view.selected=todayStr(); return goMonth(t.getFullYear(), t.getMonth()); }
   if(id==='brief') return openBrief();
+  if(id==='newEvent') return openEventForm(null, view.selected);
+  if(e.target.dataset.act2==='addev') return openEventForm(null, view.selected);
+  const evEl = e.target.closest('[data-evid]');
+  if(evEl && state.events[evEl.dataset.evid] && view.page==='calendar') return openEventForm(state.events[evEl.dataset.evid]);
   const nav = e.target.closest('[data-nav]');
   if(nav){ view.page = nav.dataset.nav; view.editing = null; return render(); }
   if(view.page==='fixed') return onRecurringClick(e);
@@ -1514,6 +1651,7 @@ main.addEventListener('click', e=>{
     }
   }
   if(act==='add'){ view.adding=date; view.selected=date; view.editing=null; return render(); }
+  if(act==='addev'){ view.selected=date; render(); return openEventForm(null, date); }
   if(e.target.tagName==='INPUT') return;
   view.selected = date;
   const d = parse(date);
@@ -1591,7 +1729,7 @@ main.addEventListener('dblclick', e=>{
   } else if(e.target.dataset.edit){
     const row = e.target.closest('[data-rid],[data-ckid]');
     view.editing = {kind:e.target.dataset.edit, id:row.dataset.rid || row.dataset.ckid}; render();
-  } else if(e.target.closest('.cell') && !e.target.closest('.todo') && e.target.tagName!=='INPUT'){
+  } else if(e.target.closest('.cell') && !e.target.closest('.todo') && !e.target.closest('[data-evid]') && e.target.tagName!=='INPUT'){
     view.adding = e.target.closest('.cell').dataset.date; render();
   }
 });

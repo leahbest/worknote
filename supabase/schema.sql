@@ -104,6 +104,22 @@ create table if not exists public.pages (
 );
 create index if not exists pages_user_section_idx on public.pages (user_id, section_id);
 
+-- ---------- 일정 (달력에 색깔 막대 / 칸 강조로 표시) ----------
+create table if not exists public.events (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title       text not null,
+  start_date  date not null,
+  end_date    date not null,
+  time        text not null default '',              -- 예: '14:00' (비우면 종일)
+  color       text not null default 'blue',          -- red | orange | yellow | green | blue | purple | gray
+  highlight   boolean not null default false,        -- 칸 전체 강조
+  memo        text not null default '',
+  created_at  timestamptz not null default now(),
+  check (end_date >= start_date)
+);
+create index if not exists events_user_range_idx on public.events (user_id, start_date, end_date);
+
 -- ---------- 보안: 로그인한 본인 데이터만 읽고 쓸 수 있음 (RLS) ----------
 alter table public.todos        enable row level security;
 alter table public.checklists   enable row level security;
@@ -113,6 +129,7 @@ alter table public.routine_logs enable row level security;
 alter table public.recurring      enable row level security;
 alter table public.recurring_logs enable row level security;
 alter table public.pages          enable row level security;
+alter table public.events         enable row level security;
 
 drop policy if exists "own todos"        on public.todos;
 drop policy if exists "own checklists"   on public.checklists;
@@ -122,6 +139,7 @@ drop policy if exists "own routine_logs" on public.routine_logs;
 drop policy if exists "own recurring"      on public.recurring;
 drop policy if exists "own recurring_logs" on public.recurring_logs;
 drop policy if exists "own pages"          on public.pages;
+drop policy if exists "own events"         on public.events;
 
 create policy "own todos" on public.todos for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
@@ -139,11 +157,13 @@ create policy "own recurring_logs" on public.recurring_logs for all to authentic
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own pages" on public.pages for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "own events" on public.events for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 -- 로그인 사용자만 API 로 접근 (비로그인 anon 은 접근 불가)
 revoke all on public.todos, public.checklists, public.sections, public.routines, public.routine_logs,
-  public.recurring, public.recurring_logs, public.pages from anon;
+  public.recurring, public.recurring_logs, public.pages, public.events from anon;
 grant select, insert, update, delete
   on public.todos, public.checklists, public.sections, public.routines, public.routine_logs,
-     public.recurring, public.recurring_logs, public.pages
+     public.recurring, public.recurring_logs, public.pages, public.events
   to authenticated;
