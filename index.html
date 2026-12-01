@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>업무노트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@200;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --side:#efeee9; --line:#e2e0da; --line-strong:#cfccc4;
@@ -394,6 +394,125 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .editor .image-tool__image-picture{max-width:100%}
 .editor .cdx-attaches{background:var(--bg);border-color:var(--line)}
 .editor .cdx-attaches__title{color:var(--text)}
+
+/* ---------- 🚬 연기로 날리기 (오락) ---------- */
+.main.fun-on{padding:0;overflow:hidden;background:#050505}
+.fun{position:relative;height:100%;min-height:420px;background:#050505;color:#eee;display:flex;flex-direction:column;overflow:hidden}
+.fun canvas{flex:1;width:100%;min-height:0;display:block}
+.fun-top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8a8a8a;pointer-events:none}
+.fun-top b{color:#d8d8d8;font-weight:500}
+.fun-bar{display:flex;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 40%)}
+.fun-bar input{flex:1;background:#141414!important;border:1px solid #333!important;color:#f0f0f0!important;border-radius:22px!important;padding:11px 18px!important;font-size:16px!important}
+.fun-bar input:focus{border-color:#ff7a2e!important}
+.fun-bar input::placeholder{color:#666}
+.fun-bar button{border-radius:22px;padding:0 18px;background:#ff7a2e;color:#111;font-weight:700;white-space:nowrap}
+.fun-bar button:disabled{opacity:.4}
+.fun-done{position:absolute;left:50%;top:58%;transform:translateX(-50%);text-align:center;color:#bbb;font-size:14px;line-height:1.7}
+.fun-done button{margin-top:10px;border:1px solid #555;border-radius:20px;padding:7px 18px;color:#eee}
+.fun-done button:hover{border-color:#ff7a2e;color:#ff9a5c}
+.nav-title.fun-t{padding-top:16px}
+
+/* =========================================================
+   📱 휴대폰·태블릿 (폭 900px 이하)
+   ========================================================= */
+.mtop,.scrim{display:none}
+.dadd{margin-top:8px}
+@media (max-width:900px){
+  html,body{height:100%}
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+  .mtop{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--side);border-bottom:1px solid var(--line);position:relative;z-index:20}
+  .mbtn{width:40px;height:40px;border-radius:8px;font-size:20px;display:grid;place-items:center}
+  .mbtn:active{background:var(--hover)}
+  .mtitle{flex:1;font-weight:700;font-size:16px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side{position:fixed;top:0;bottom:0;left:0;width:min(280px,82vw);z-index:35;transform:translateX(-105%);transition:transform .22s ease;box-shadow:var(--shadow);padding-top:env(safe-area-inset-top)}
+  .app.nav-open .side{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:34}
+  .app.nav-open .scrim{display:block}
+  .nav-item{padding:11px 10px;font-size:15px}
+  .main{padding:12px 10px calc(28px + env(safe-area-inset-bottom))}
+
+  /* 입력칸 16px 이상 → iOS 자동 확대 방지 */
+  input[type=text],input[type=password],input[type=date],input[type=time],textarea,select{font-size:16px!important}
+
+  /* 툴바 */
+  .toolbar{gap:6px;margin-bottom:10px}
+  .toolbar h1{font-size:18px;min-width:0;margin:0 2px}
+  .toolbar .btn{padding:6px 9px;font-size:13px}
+  .stat{width:100%;margin-left:0;justify-content:space-between;font-size:12px}
+
+  /* 달력: 요약형 칸 (자세한 내용은 아래 '할 일 상세'에서) */
+  .dow div{padding:6px 0;text-align:center;font-size:11px}
+  .cell{min-height:78px;padding:3px 2px 2px;cursor:pointer}
+  .chead{min-height:20px;margin-bottom:2px;gap:2px;justify-content:center;flex-wrap:wrap}
+  .dnum{width:20px;height:20px;font-size:11.5px}
+  .hname{display:none}
+  .prog{display:none}
+  .cell .todos{max-height:none;overflow:hidden}
+  .todo{font-size:10px;line-height:1.35;padding:0 1px;gap:1px}
+  .todo input[type=checkbox],.todo .del,.todo .mi{display:none}
+  .todo .emo{width:auto;font-size:9px}
+  .todo .emo.empty{display:none}
+  .todo .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .todo.rec .emo{display:none}
+  .cell .todos li:nth-child(n+4){display:none}
+  .cell .add,.cell-adds,.addbox{display:none}
+  .evs{margin:0 -2px 2px;gap:1px}
+  .ev{font-size:9.5px;padding:0 3px;margin:0 2px;border-left-width:2px;line-height:1.45}
+  .ev .tm{display:none}
+  .cell.selected{box-shadow:inset 0 0 0 2px var(--accent)}
+
+  /* 아래 카드: 할 일 상세가 먼저 */
+  .bottom{grid-template-columns:1fr;gap:12px;margin-top:12px}
+  .bottom .card:nth-child(3){order:-1}
+  .card{padding:14px 14px}
+  .drow{padding:9px 4px}
+  .drow .del,.citem .del,.brow .del,.brow .act,.brow .ord,.pitem .del{opacity:1}
+  .mini{padding:3px 8px}
+
+  /* 게시판 */
+  .brow{flex-wrap:wrap;gap:6px 10px}
+  .brow .txt{flex:1 1 60%}
+  .brow .chip{max-width:100%}
+  .f-row{gap:6px 10px}
+  .f-lab{width:100%}
+  .f-row input[type=text]{min-width:0;width:100%}
+  .addrow{flex-wrap:wrap}
+  .addrow input[type=text]{flex:1 1 100%}
+  .tabs{flex-wrap:wrap}
+
+  /* 내 섹션 */
+  .sec-head{margin-bottom:10px}
+  .sec-name{font-size:18px!important}
+  .sec-wrap{grid-template-columns:1fr;gap:10px}
+  .plist{position:static;display:flex;gap:6px;overflow-x:auto;padding:6px}
+  #plist{display:flex;gap:6px}
+  .pitem{flex:none;max-width:200px;border-left:0;border-bottom:3px solid transparent;padding:6px 8px}
+  .pitem.on{border-bottom-color:var(--accent)}
+  .pitem .pd{display:none}
+  .padd{width:auto;flex:none;margin:0;white-space:nowrap}
+  .pview{padding:14px 12px 30px;min-height:360px}
+  .ptitle{font-size:21px!important}
+  .ebar .tip{display:none}
+  .editor{padding-left:0}
+
+  /* 창(모달) */
+  .modal{padding:8px;align-items:end}
+  .modal-card{width:100%;max-height:calc(100dvh - 24px);border-radius:16px 16px 10px 10px;padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+  .smodal{align-items:start;padding-top:8px}
+  .scard{max-height:85dvh}
+  .evcard .dates input[type=date]{flex:1 1 40%}
+  .pop{max-width:calc(100vw - 16px);grid-template-columns:repeat(2,auto)}
+  .gate-card{padding:22px 18px}
+  .hist td:first-child,.hist th:first-child{min-width:110px}
+  .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .fun-top{flex-direction:column;align-items:flex-start;gap:3px;left:12px;right:12px;font-size:12px}
+  .fun-bar{padding-left:10px;padding-right:10px}
+}
+/* 터치 기기: 마우스를 올려야 보이던 버튼을 항상 보이게 */
+@media (hover:none){
+  .drow .del,.citem .del,.brow .del,.brow .act,.brow .ord,.pitem .del,.nav-item .x{opacity:1}
+  .cell.selected .add{opacity:1}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <!-- 메모 블록 편집기 (Editor.js) -->
@@ -409,6 +528,12 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 <body>
 <div class="gate" id="gate"><div class="gate-card"><div class="gate-logo">📒 업무노트</div><div class="loading">불러오는 중…</div></div></div>
 <div class="app" hidden>
+  <header class="mtop" id="mtop">
+    <button class="mbtn" id="mMenu" aria-label="메뉴 열기">☰</button>
+    <div class="mtitle" id="mTitle">📒 업무노트</div>
+    <button class="mbtn" id="mSearch" aria-label="검색">🔍</button>
+  </header>
+  <div class="scrim" id="scrim"></div>
   <aside class="side" id="side"></aside>
   <main class="main" id="main"></main>
 </div>
@@ -947,12 +1072,15 @@ function render(){
   const a = document.activeElement;
   const keep = a && a.id && main.contains(a) && a.tagName==='INPUT' && a.type==='text' ? {id:a.id, v:a.value} : null;
   renderSide();
-  if(view.page!=='section' && main.dataset.key){ destroyEditor(); main.dataset.key = ''; }
+  const keepKey = (view.page==='section' && (main.dataset.key||'').startsWith('sec:')) || (view.page==='fun' && main.dataset.key==='fun');
+  if(main.dataset.key && !keepKey){ destroyEditor(); stopSmoke(); main.dataset.key = ''; }
+  main.classList.toggle('fun-on', view.page==='fun');
   if(view.page==='calendar') renderCalendar();
   else if(view.page==='routine') renderRoutineBoard();
   else if(view.page==='checks') renderCheckBoard();
   else if(view.page==='fixed') renderRecurringBoard();
   else if(view.page==='section') renderSectionPage();
+  else if(view.page==='fun') renderSmoke();
   else { view.page = 'calendar'; renderCalendar(); }
   if(keep){ const el = document.getElementById(keep.id); if(el && !document.querySelector('.add-in, .edit-in')){ el.value = keep.v; el.focus(); } }
   const focusEl = main.querySelector('.add-in, .edit-in');
@@ -960,7 +1088,19 @@ function render(){
   if(!modal.hidden) renderBrief();
 }
 
+const PAGE_TITLES = { calendar:'📅 달력', routine:'☀️ 아침 루틴', checks:'✅ 체크리스트', fixed:'🔁 고정업무', fun:'🚬 연기로 날리기' };
+function updateMobileTop(){
+  const t = document.getElementById('mTitle'); if(!t) return;
+  if(view.page==='section'){ const sec = state.sections.find(x=>x.id===view.sectionId); t.textContent = sec ? `${sec.emoji} ${sec.name}` : '📁 섹션'; }
+  else t.textContent = PAGE_TITLES[view.page] || '📒 업무노트';
+}
+const closeNav = () => appEl.classList.remove('nav-open');
+document.getElementById('mMenu').addEventListener('click', ()=>appEl.classList.toggle('nav-open'));
+document.getElementById('scrim').addEventListener('click', closeNav);
+document.getElementById('mSearch').addEventListener('click', ()=>{ closeNav(); openSearch(); });
+
 function renderSide(){
+  updateMobileTop();
   const today = todayStr();
   const rLeft = openRoutines(today).length, cLeft = openChecks().length;
   const fLeft = recFor(today).filter(r=>!Recurring.isDone(r, today)).length;
@@ -985,6 +1125,10 @@ function renderSide(){
       <div class="nav-title">내 섹션 <button id="addSec" title="섹션 추가">＋</button></div>
       ${secs}
       <div id="secInput"></div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title fun-t">오락</div>
+      ${navBtn('fun','🚬','연기로 날리기')}
     </div>
     <div class="side-foot">
       <div class="row"><span class="sync" id="sync"></span>
@@ -1116,6 +1260,7 @@ function renderCalendar(){
       <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료 · 할 일을 클릭하면 메모를 적을 수 있어요`:'등록된 할 일이 없어요. 달력 칸의 ＋ 할 일로 추가하세요.'}</div>
       ${undone?`<button class="btn carry-all" data-tact="carryAll">못 끝낸 ${undone}개 → 다음 근무일 ${short(nwd)}로 넘기기</button>`:''}
       ${selTodos.length?`<ul class="dlist">${ditems}</ul>`:''}
+      <input type="text" id="dadd" class="dadd" placeholder="＋ 이 날 할 일 추가 (Enter)">
       ${selRecs.length?`<div class="d-sub">🔁 고정업무</div><ul class="dlist">${selRecs.map(r=>{
         const d = Recurring.isDone(r, sel);
         return `<li class="ditem ${d?'done':''}" data-recid="${r.id}"><div class="drow rec">
@@ -1742,6 +1887,210 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+/* =================== 🚬 연기로 날리기 (오락) ===================
+   입력한 글자가 불씨에서 연기가 되어 피어오르다 사라지고, 담배는 글자 수만큼 타들어 갑니다.
+   입력한 글은 어디에도 저장하지 않습니다. */
+const smoke = { raf:0, ro:null, cv:null, W:0, H:0, dpr:1, burn:0, burnTo:0, ash:0, puffs:[], letters:[], ashes:[], t:0, glow:0, count:0, done:false };
+const BURN_PER_CHAR = 1/90;                  // 담배 한 개 ≈ 90글자
+function renderSmoke(){
+  if(main.dataset.key==='fun') return;       // 이미 실행 중이면 그대로 둠
+  main.innerHTML = `
+    <div class="fun">
+      <div class="fun-top"><span>털어놓고 싶은 말을 적으면 연기가 되어 사라져요 · 저장되지 않아요</span><span>날려 보낸 글자 <b id="funCount">${smoke.count}</b></span></div>
+      <canvas id="funCv"></canvas>
+      <div class="fun-done" id="funDone" hidden>다 타 버렸어요.<br>조금은 후련해졌나요?<br><button id="funNew">🚬 새로 한 대</button></div>
+      <form class="fun-bar" id="funForm" autocomplete="off">
+        <input type="text" id="funIn" maxlength="200" placeholder="여기에 입력하고 Enter…" enterkeyhint="send">
+        <button type="submit" id="funGo">후~</button>
+      </form>
+    </div>`;
+  main.dataset.key = 'fun';
+  const cv = smoke.cv = document.getElementById('funCv');
+  smoke.ro = new ResizeObserver(()=>{
+    smoke.dpr = window.devicePixelRatio || 1; smoke.W = cv.clientWidth; smoke.H = cv.clientHeight;
+    cv.width = Math.round(smoke.W*smoke.dpr); cv.height = Math.round(smoke.H*smoke.dpr);
+  });
+  smoke.ro.observe(cv);
+  document.getElementById('funForm').addEventListener('submit', e=>{ e.preventDefault(); exhale(); });
+  document.getElementById('funIn').addEventListener('input', ()=>{ smoke.glow = 1; });     // 타이핑하면 불씨가 빨갛게
+  document.getElementById('funNew').addEventListener('click', newCigarette);
+  showDone(smoke.done);
+  if(!smoke.raf) smoke.raf = requestAnimationFrame(smokeLoop);
+  if(matchMedia('(hover:hover)').matches) document.getElementById('funIn').focus();
+}
+function stopSmoke(){
+  if(smoke.raf) cancelAnimationFrame(smoke.raf);
+  smoke.raf = 0; if(smoke.ro) smoke.ro.disconnect(); smoke.ro = null; smoke.cv = null;
+  smoke.letters = []; smoke.puffs = []; smoke.ashes = [];
+}
+function showDone(on){
+  const d = document.getElementById('funDone'), i = document.getElementById('funIn'), g = document.getElementById('funGo');
+  if(d) d.hidden = !on; if(i) i.disabled = on; if(g) g.disabled = on;
+}
+function newCigarette(){
+  Object.assign(smoke, { burn:0, burnTo:0, ash:0, done:false, letters:[], ashes:[] });
+  showDone(false); document.getElementById('funIn').focus();
+}
+function geom(){                               // 담배 위치·크기 (화면 크기에 맞춤)
+  const len = Math.min(smoke.W*0.78, 760), th = Math.max(16, len/13);
+  const x0 = (smoke.W - len)/2, cy = smoke.H*0.62;
+  const filt = len*0.24, paper = len - filt;
+  const tip = x0 + filt + paper*(1 - smoke.burn);
+  return { len, th, x0, cy, filt, paper, tip };
+}
+function exhale(){
+  const inp = document.getElementById('funIn'), text = inp.value.trim();
+  if(!text || smoke.done) return;
+  inp.value = '';
+  layoutLetters(text);
+  smoke.burnTo = Math.min(1, smoke.burnTo + [...text.replace(/\s/g,'')].length*BURN_PER_CHAR);
+  smoke.count += [...text.replace(/\s/g,'')].length;
+  const c = document.getElementById('funCount'); if(c) c.textContent = smoke.count;
+  smoke.glow = 1.6;
+  const g = geom(); for(let k=0;k<10;k++) addPuff(g.tip + 4, g.cy - g.th*0.2, 1.6);
+}
+// 문장을 화면 폭에 맞게 줄로 나누고, 왼쪽 글자부터 차례로 피어오르게 배치
+function layoutLetters(text){
+  const s = smoke, c = s.cv.getContext('2d'), g = geom();
+  const fs = Math.max(18, Math.min(34, s.W/18)), lineH = fs*1.4, maxW = s.W*0.84;
+  c.font = `200 ${fs}px "Noto Sans KR", sans-serif`;
+  const lines = [[]]; let w = 0;
+  for(const ch of [...text]){
+    const cw = c.measureText(ch).width;
+    if(w + cw > maxW && lines[lines.length-1].length){ lines.push([]); w = 0; if(ch===' ') continue; }
+    lines[lines.length-1].push({ ch, cw }); w += cw;
+  }
+  const top = g.cy - g.th*2.2 - fs*0.6 - (lines.length-1)*lineH;
+  let n = 0;
+  lines.forEach((line, li)=>{
+    const lw = line.reduce((a,b)=>a + b.cw, 0); let x = s.W/2 - lw/2;
+    for(const { ch, cw } of line){
+      if(ch.trim()) s.letters.push({ ch, hx:x + cw/2, hy:top + li*lineH, born:s.t + n*3, max:330 + Math.random()*90,
+        seed:Math.random()*6.28, vx:(Math.random()-.5)*0.45, rot:0, size:fs, dx:0, dy:0 });
+      x += cw; n++;
+    }
+  });
+}
+function addPuff(x, y, power=1){
+  smoke.puffs.push({ x, y, vx:(Math.random()-.3)*0.35*power, vy:-(0.35+Math.random()*0.5)*power, r:4+Math.random()*6, life:0, max:220+Math.random()*160, seed:Math.random()*6.28 });
+}
+function smokeLoop(){
+  smoke.raf = requestAnimationFrame(smokeLoop);
+  const cv = smoke.cv; if(!cv || !smoke.W) return;
+  const g2 = cv.getContext('2d'), s = smoke; s.t++;
+  g2.setTransform(s.dpr,0,0,s.dpr,0,0);
+  g2.clearRect(0,0,s.W,s.H);
+
+  // 타들어 가기 (부드럽게)
+  if(s.burn < s.burnTo){
+    const d = Math.min(0.0025, s.burnTo - s.burn);
+    s.burn = (s.burnTo - s.burn - d < 1e-6) ? s.burnTo : s.burn + d;     // 소수점 오차로 1에 영영 못 닿는 일 방지
+    s.ash += d;
+  }
+  let g = geom();
+  if(s.burn >= 0.9999 && !s.done){ s.done = true; setTimeout(()=>showDone(true), 1400); }
+  // 재가 길어지면 툭 떨어짐
+  const ashLen = s.ash*g.paper;
+  if(ashLen > g.th*1.6 || (s.done && ashLen > 1)){
+    s.ashes.push({ x:g.tip, y:g.cy, w:ashLen, vy:0, vx:0.3, rot:0, a:1 }); s.ash = 0;
+  }
+  g = geom();
+
+  // 연기 덩어리
+  if(!s.done && s.t % 5 === 0) addPuff(g.tip + 3, g.cy - g.th*0.25, 0.8);
+  for(const p of s.puffs){
+    p.life++; p.x += p.vx + Math.sin(p.life*0.03 + p.seed)*0.25; p.y += p.vy; p.vy *= 0.997; p.r += 0.16;
+  }
+  s.puffs = s.puffs.filter(p=>p.life < p.max && p.y > -60);
+  for(const p of s.puffs){
+    const a = Math.sin(Math.PI*p.life/p.max)*0.10;
+    const gr = g2.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+    gr.addColorStop(0, `rgba(205,205,210,${a})`); gr.addColorStop(1, 'rgba(205,205,210,0)');
+    g2.fillStyle = gr; g2.beginPath(); g2.arc(p.x,p.y,p.r,0,7); g2.fill();
+  }
+
+  // 글자 연기: ① 차례로 피어올라 잠깐 읽히고 ② 위로 오르며 흩어지고 번지며 사라짐
+  for(const L of s.letters){
+    const life = s.t - L.born; if(life < 0) continue;
+    if(life === 0){ for(let k=0;k<2;k++) addPuff(g.tip + 4, g.cy - g.th*0.3, 1.2); }
+    const k = life/L.max;
+    L.dy -= 0.28 + k*0.9;                                                   // 점점 빨리 위로
+    L.dx += L.vx*k*2 + Math.sin(life*0.03 + L.seed)*k*1.4 + (L.hx - s.W/2)*0.006*k;   // 시간이 갈수록 바깥으로 크게 흩어짐
+    L.rot += Math.sin(life*0.02 + L.seed)*0.003*k*4;
+    const a = (life < 30 ? life/30 : k < 0.28 ? 1 : Math.max(0, 1 - (k-0.28)/0.62)) * 0.42;   // 가장 진할 때도 반투명 — 옆에서 잘 안 보이게
+    const size = L.size*(1 + k*0.5), blur = k < 0.25 ? 3 : 3 + (k-0.25)*36;
+    const x = L.hx + L.dx, y = L.hy + L.dy;
+    g2.save(); g2.translate(x, y); g2.rotate(L.rot);
+    g2.font = `200 ${size}px "Noto Sans KR", sans-serif`; g2.textAlign = 'center'; g2.textBaseline = 'middle';   // 가장 얇은 글씨
+    g2.shadowColor = `rgba(200,200,210,${a*0.6})`; g2.shadowBlur = blur;
+    g2.fillStyle = `rgba(215,215,222,${a*(1 - Math.max(0, k-0.25)*0.9)})`;
+    g2.fillText(L.ch, 0, 0);
+    g2.restore();
+  }
+  s.letters = s.letters.filter(L=>s.t - L.born < L.max);
+
+  // 떨어지는 재
+  for(const A of s.ashes){ A.vy += 0.25; A.y += A.vy; A.x += A.vx; A.rot += 0.03; A.a -= 0.008; }
+  s.ashes = s.ashes.filter(A=>A.y < s.H + 40 && A.a > 0);
+  for(const A of s.ashes){
+    g2.save(); g2.globalAlpha = Math.max(0, A.a); g2.translate(A.x, A.y); g2.rotate(A.rot);
+    g2.fillStyle = '#6d6a66'; g2.fillRect(0, -g.th/2, A.w, g.th); g2.restore();
+  }
+
+  drawCigarette(g2, g);
+}
+function drawCigarette(c, g){
+  const { x0, cy, th, filt, tip } = g, r = th/2, s = smoke;
+  // 바닥 그림자
+  c.fillStyle = 'rgba(255,120,40,0.04)'; c.beginPath(); c.ellipse(x0 + g.len/2, cy + th*1.6, g.len*0.55, th*0.5, 0, 0, 7); c.fill();
+  // 필터 (코르크 무늬)
+  const fg = c.createLinearGradient(0, cy - r, 0, cy + r);
+  fg.addColorStop(0, '#f0b16a'); fg.addColorStop(0.45, '#d98b3a'); fg.addColorStop(1, '#9c5a1f');
+  c.fillStyle = fg; roundRect(c, x0, cy - r, filt, th, r*0.35, true, false); c.fill();
+  c.fillStyle = 'rgba(120,60,15,0.35)';
+  for(let i=0;i<70;i++){ const px = x0 + 4 + ((i*37)%97)/97*(filt-8), py = cy - r + 3 + ((i*53)%89)/89*(th-6); c.fillRect(px, py, 1.6, 1.6); }
+  c.fillStyle = 'rgba(255,215,150,0.5)'; c.fillRect(x0 + filt - 5, cy - r, 2, th);           // 금색 띠
+  // 종이
+  if(tip > x0 + filt){
+    const pg = c.createLinearGradient(0, cy - r, 0, cy + r);
+    pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.5, '#ecebe7'); pg.addColorStop(1, '#b9b7b1');
+    c.fillStyle = pg; c.fillRect(x0 + filt, cy - r, tip - (x0 + filt), th);
+    c.fillStyle = 'rgba(0,0,0,0.05)'; for(let x = x0 + filt + 14; x < tip - 4; x += 26) c.fillRect(x, cy - r, 1, th);
+  }
+  // 재
+  const ashLen = s.ash*g.paper;
+  if(ashLen > 0.5){
+    const ag = c.createLinearGradient(0, cy - r, 0, cy + r);
+    ag.addColorStop(0, '#a19d98'); ag.addColorStop(1, '#5b5855');
+    c.fillStyle = ag; c.fillRect(tip, cy - r*0.92, ashLen, th*0.92);
+    c.fillStyle = 'rgba(40,38,36,0.5)'; for(let i=0;i<ashLen/3;i++) c.fillRect(tip + i*3 + ((i*7)%3), cy - r + ((i*13)%(th|0)), 1.5, 1.5);
+  }
+  // 불씨
+  if(!s.done){
+    s.glow = Math.max(0, s.glow - 0.012);
+    const flick = 0.75 + 0.25*Math.sin(s.t*0.21) * Math.sin(s.t*0.037 + 1);
+    const heat = Math.min(1, 0.55*flick + 0.45*Math.min(1, s.glow));
+    const ex = tip, ew = Math.max(5, th*0.38);
+    const halo = c.createRadialGradient(ex, cy, 0, ex, cy, th*(2.2 + heat*1.6));
+    halo.addColorStop(0, `rgba(255,110,30,${0.35*heat + 0.1})`); halo.addColorStop(1, 'rgba(255,60,0,0)');
+    c.fillStyle = halo; c.beginPath(); c.arc(ex, cy, th*(2.2 + heat*1.6), 0, 7); c.fill();
+    const eg = c.createLinearGradient(ex - ew, 0, ex + ew*0.6, 0);
+    eg.addColorStop(0, '#3a2a22'); eg.addColorStop(0.35, `rgb(${200+55*heat},${60+70*heat},20)`); eg.addColorStop(1, `rgb(255,${150+80*heat},${60+80*heat})`);
+    c.fillStyle = eg; c.fillRect(ex - ew, cy - r, ew*1.4, th);
+    for(let i=0;i<4;i++){
+      const sx = ex - ew*0.4 + Math.sin(s.t*0.3 + i*2)*ew*0.4, sy = cy - r + ((i*0.27 + s.t*0.01)%1)*th;
+      c.fillStyle = `rgba(255,${200 + i*10},120,${0.5*heat})`; c.fillRect(sx, sy, 2, 2);
+    }
+  } else {
+    c.fillStyle = '#2b2724'; c.fillRect(tip - 3, cy - r, 5, th);        // 꺼진 끝
+  }
+}
+function roundRect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
+addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ if(smoke.raf){ cancelAnimationFrame(smoke.raf); smoke.raf = 0; } }
+  else if(view.page==='fun' && smoke.cv && !smoke.raf) smoke.raf = requestAnimationFrame(smokeLoop);
+});
+
 /* =================== 오늘 브리핑 팝업 =================== */
 let briefOverdue = [], briefLoading = false;
 function adopt(r){        // 서버에서 받은 할 일을 화면 상태와 같은 객체로 맞춤
@@ -1840,6 +2189,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !modal.hidden) 
 /* =================== 이벤트 =================== */
 // 사이드바
 document.getElementById('side').addEventListener('click', e=>{
+  if(e.target.closest('[data-nav],[data-sec],#openSearch') && !e.target.closest('[data-delsec]')) setTimeout(closeNav, 0);
   const del = e.target.closest('[data-delsec]');
   if(del){
     e.stopPropagation();
@@ -1862,7 +2212,7 @@ document.getElementById('side').addEventListener('click', e=>{
     inp.addEventListener('keydown', ev=>{
       if(ev.key==='Enter' && !ev.isComposing && inp.value.trim()){
         const s = Sections.add(inp.value.trim());
-        view.page='section'; view.sectionId=s.id; view.pageId=null; render();
+        view.page='section'; view.sectionId=s.id; view.pageId=null; closeNav(); render();
       } else if(ev.key==='Escape') box.innerHTML='';
     });
     inp.addEventListener('blur', ()=>setTimeout(()=>{ if(box.isConnected) box.innerHTML=''; },150));
@@ -1899,6 +2249,7 @@ main.addEventListener('click', e=>{
   if(nav){ view.page = nav.dataset.nav; view.editing = null; return render(); }
   if(view.page==='fixed') return onRecurringClick(e);
   if(view.page==='section') return onSectionClick(e);
+  if(view.page==='fun') return;
   if(e.target.dataset.tact==='rtoggle' || e.target.dataset.act==='rtoggle'){
     const r = state.recurring.find(x=>x.id===e.target.closest('[data-recid]').dataset.recid);
     const date = e.target.dataset.act ? e.target.closest('.cell').dataset.date : view.selected;
@@ -2067,6 +2418,7 @@ main.addEventListener('keydown', e=>{
     if(enter) commitEdit(el);
     else if(e.key==='Escape'){ view.editing=null; render(); }
   }
+  if(el.id==='dadd' && enter){ const v = el.value.trim(); if(!v) return; Todos.add(view.selected, v); el.value=''; render(); document.getElementById('dadd').focus(); return; }
   if(el.id==='cadd' && enter){ const v = el.value.trim(); if(!v) return; Checks.add(v, todayStr()); el.value=''; render(); }
   if(el.id==='radd' && enter){ const v = el.value.trim(); if(!v) return; Routines.add(v); el.value=''; render(); }
   if(el.id==='bcadd' && enter) addBoardCheck();
