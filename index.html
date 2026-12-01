@@ -182,6 +182,71 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .side-foot .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync.err{color:var(--sun)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;box-shadow:var(--shadow);z-index:60;max-width:90vw}
+/* ---------- 5단계: 카드 머리 / 게시판 / 팝업 ---------- */
+.bottom{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.card-head h2{margin:0}
+.muted{font-weight:400;color:var(--muted);font-size:13px}
+.link{font-size:12.5px;color:var(--accent);padding:2px 4px;border-radius:4px;white-space:nowrap}
+.link:hover{background:var(--accent-soft)}
+.scroll-list{max-height:300px;overflow-y:auto;margin-bottom:10px}
+.chip{flex:none;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:0 8px;white-space:nowrap}
+.chip.late{color:var(--sun);border-color:color-mix(in srgb,var(--sun) 40%,transparent)}
+.done-msg{padding:14px 4px;color:#3a9a4f;font-weight:500}
+.nav-item .cnt{font-size:11px;color:#fff;background:var(--accent);border-radius:9px;padding:0 7px;min-width:20px;text-align:center}
+.page-sub{color:var(--muted);margin:-6px 0 16px;font-size:13px}
+.board{max-width:880px}
+.board .card{margin-bottom:16px}
+.addrow{display:flex;gap:8px;align-items:center}
+.addrow input[type=text]{flex:1;padding:7px 10px}
+.addrow input[type=date]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px}
+.tabs{display:flex;gap:4px;margin:4px 0 10px;align-items:center}
+.tab{padding:5px 12px;border-radius:6px;color:var(--muted);font-size:13px}
+.tab:hover{background:var(--hover)}
+.tab.on{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.tabs .spacer{flex:1}
+.brow{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.brow:hover{background:var(--hover)}
+.brow .txt{flex:1;word-break:break-all;cursor:text}
+.brow.done .txt{text-decoration:line-through;color:var(--done)}
+.brow .when{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.brow .ord{color:var(--muted);width:22px;height:22px;border-radius:4px;opacity:0}
+.brow:hover .ord{opacity:1}
+.brow .ord:hover{background:var(--line);color:var(--text)}
+.brow .ord:disabled{visibility:hidden}
+.brow .del{opacity:0;color:var(--muted);width:20px}
+.brow:hover .del{opacity:1}
+.brow .del:hover{color:var(--sun)}
+.brow input[type=text]{padding:3px 8px}
+.hist-wrap{overflow-x:auto}
+.hist{border-collapse:collapse;width:100%;font-size:12.5px}
+.hist th,.hist td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.hist th{font-weight:500;color:var(--muted)}
+.hist td:first-child,.hist th:first-child{text-align:left;white-space:normal;min-width:140px}
+.hist .y{color:var(--accent);font-weight:700}
+.hist .n{color:var(--line-strong)}
+.hist .today{background:var(--accent-soft)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(20,18,28,.45);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal-card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border-radius:14px;box-shadow:var(--shadow);padding:22px 24px 18px}
+.m-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.m-head h2{margin:2px 0 0;font-size:20px}
+.m-date{color:var(--muted);font-size:13px}
+.m-head .x{font-size:22px;color:var(--muted);line-height:1;padding:2px 6px;border-radius:6px}
+.m-head .x:hover{background:var(--hover);color:var(--text)}
+.m-sec{margin:14px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.m-sec h3{margin:0;font-size:14px}
+.m-sec.late h3{color:var(--sun)}
+.mrow{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:6px}
+.mrow:hover{background:var(--hover)}
+.mrow .emo{width:20px;text-align:center}
+.mrow .txt{flex:1;word-break:break-all}
+.mrow.done .txt{text-decoration:line-through;color:var(--done)}
+.m-note{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--hover);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.m-foot{display:flex;justify-content:flex-end;margin-top:16px}
+.m-foot .btn{padding:7px 22px}
+.gate-card form{margin:0}
+.who{font-size:12px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 </head>
@@ -191,23 +256,30 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
   <aside class="side" id="side"></aside>
   <main class="main" id="main"></main>
 </div>
+<div class="modal" id="modal" hidden></div>
 <div class="pop" id="pop" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
 /* =========================================================
-   업무노트 — Supabase 연동판 (레이아웃 / 월간 달력 / 하단 체크리스트)
+   업무노트 — Supabase 연동판
+   로그인(아이디·비밀번호) / 월간 달력 / 오늘 브리핑 팝업 /
+   아침 루틴 게시판 / 체크리스트 게시판
    ========================================================= */
 
 // ---------- Supabase 연결 정보 ----------
-// 여기에 직접 적어두면 연결 화면 없이 바로 로그인 화면이 나옵니다.
-// 비워두면 처음 열 때 화면에서 입력받아 이 브라우저에 기억합니다.
-const SUPABASE_URL      = 'https://twbqzbcbqarxzborifhp.supabase.co';   // 예: 'https://abcd1234.supabase.co'
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3YnF6YmNicWFyeHpib3JpZmhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDc3OTIsImV4cCI6MjExMTY4Mzc5Mn0.vYXdfK87FI4uaKVn9iJEJlUcu7fRR_1FFZO8YRgYkDU';   // Project Settings > API Keys 의 anon(또는 publishable) 키
+const SUPABASE_URL      = 'https://twbqzbcbqarxzborifhp.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3YnF6YmNicWFyeHpib3JpZmhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDc3OTIsImV4cCI6MjExMTY4Mzc5Mn0.vYXdfK87FI4uaKVn9iJEJlUcu7fRR_1FFZO8YRgYkDU';
+
+// 아이디는 내부적으로 "아이디@worknote.invalid" 형태로 저장됩니다.
+// (.invalid 는 메일이 절대 발송되지 않는 예약 도메인 — 개인정보·메일 불필요)
+const ID_DOMAIN = 'worknote.invalid';
+const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
-const OLD_KEY   = 'worknote.v1';          // 이전 버전(브라우저 저장) 데이터
+const BRIEF_KEY = 'worknote.brief.';      // + user id → 마지막으로 브리핑을 띄운 날짜
+const TODO_COLS = 'id,date,text,done,emoji,memo,created_at';
 
 // ---------- 중요도 이모지 (정렬 우선순위 순) ----------
 const EMOJIS = [
@@ -245,6 +317,10 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const DOW = ['일','월','화','수','목','금','토'];
 function parse(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
 function todayStr(){ return ymd(new Date()); }
+function addDays(ds,n){ const d=parse(ds); d.setDate(d.getDate()+n); return ymd(d); }
+function daysBetween(a,b){ return Math.round((parse(b)-parse(a))/86400000); }
+const short = ds => { const d=parse(ds); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+const longDate = ds => { const d=parse(ds); return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일`; };
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function newId(){
   if(crypto.randomUUID) return crypto.randomUUID();
@@ -256,24 +332,36 @@ function gridRange(y,m){
   const first = new Date(y,m,1), last = new Date(y,m+1,0);
   return [ ymd(new Date(y,m,1-first.getDay())), ymd(new Date(y,m,last.getDate()+(6-last.getDay()))) ];
 }
+// 다음 근무일 (주말·공휴일 건너뜀)
+function nextWorkday(ds){
+  const d = parse(ds);
+  do d.setDate(d.getDate()+1); while(d.getDay()===0 || d.getDay()===6 || HOLIDAYS[ymd(d)]);
+  return ymd(d);
+}
+const idToEmail = id => id.includes('@') ? id : `${id}@${ID_DOMAIN}`;
+const displayId = u => { const e = (u && u.email) || ''; return e.endsWith('@'+ID_DOMAIN) ? e.slice(0, -ID_DOMAIN.length-1) : e; };
 
 // ---------- 상태 ----------
 let sb = null, user = null;
-const state = { todos:{}, checklists:{}, sections:[] };   // todos/checklists: { 'YYYY-MM-DD': [...] }
-const loaded = new Set();     // 불러온 달 'YYYY-M'
-const fetching = new Set();
+const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[] };
+//   todos  : { 'YYYY-MM-DD': [할 일] }      (보고 있는 달만 불러옴)
+//   checks : [체크리스트 항목]              (전부 불러옴)
+//   rlogs  : { 'YYYY-MM-DD': { routineId: logId } }  (최근 14일)
+const loaded = new Set(), fetching = new Set();
 const now = new Date();
 const view = {
   page:'calendar', sectionId:null,
   year:now.getFullYear(), month:now.getMonth(),
-  selected:todayStr(), adding:null, editing:null, expanded:null
+  selected:todayStr(), adding:null, editing:null, expanded:null,
+  checkTab:'open', bcDate:todayStr()
 };
 let theme = lsGet(THEME_KEY) || 'auto';
 applyTheme();
 
-const gate = document.getElementById('gate');
+const gate  = document.getElementById('gate');
 const appEl = document.querySelector('.app');
-const main = document.getElementById('main');
+const main  = document.getElementById('main');
+const modal = document.getElementById('modal');
 
 /* =================== 연결 · 로그인 =================== */
 function getConfig(){
@@ -282,7 +370,7 @@ function getConfig(){
   return null;
 }
 function showGate(inner){
-  appEl.hidden = true; gate.hidden = false;
+  appEl.hidden = true; modal.hidden = true; gate.hidden = false;
   gate.innerHTML = `<div class="gate-card"><div class="gate-logo">📒 업무노트</div>${inner}</div>`;
 }
 
@@ -295,41 +383,27 @@ async function boot(){
   }
   try{
     sb = window.supabase.createClient(cfg.url, cfg.key);
+    sb.auth.onAuthStateChange(ev=>{
+      if(ev==='SIGNED_OUT' && user){ user = null; setTimeout(()=>renderLogin('login','로그아웃됐어요.','ok'),0); }
+    });
     const { data:{ session } } = await sb.auth.getSession();
-    if(session) return startApp(session);
-    // 로그인 없이 시작: 이 브라우저 전용 익명 사용자를 자동으로 만듦
-    const { data, error } = await sb.auth.signInAnonymously();
-    if(error) return renderAnonError(error, cfg);
-    startApp(data.session);
+    if(session && !session.user.is_anonymous) startApp(session, false);
+    else renderLogin();
   }catch(e){
     renderSetup('연결에 실패했어요: ' + (e.message||e));
   }
 }
 
-function renderAnonError(error, cfg){
-  const off = /anonymous/i.test(error.message);
-  showGate(`
-    <h2>${off ? '익명 로그인이 꺼져 있어요' : '연결에 실패했어요'}</h2>
-    <div class="sub">${off
-      ? 'Supabase 대시보드 › <b>Authentication › Sign In / Providers</b> 에서<br><b>Allow anonymous sign-ins</b> 를 켜고 <b>Save</b> 한 뒤 다시 시도해 주세요.'
-      : 'Project URL과 키가 맞는지, 인터넷이 연결돼 있는지 확인해 주세요.<br><span style="font-size:11.5px">('+esc(error.message)+')</span>'}</div>
-    <div class="gate-btns"><button class="btn primary" id="g-retry">다시 시도</button></div>
-    ${cfg.fixed ? '' : '<button class="g-link" id="g-reset">Supabase 연결 정보 변경</button>'}`);
-  document.getElementById('g-retry').onclick = boot;
-  const r = document.getElementById('g-reset');
-  if(r) r.onclick = ()=>{ lsSet(CFG_KEY,null); sb=null; renderSetup(); };
-}
-
 function renderSetup(err=''){
   showGate(`
     <h2>Supabase 연결</h2>
-    <div class="sub">Supabase 대시보드 › <b>Project Settings › API Keys</b> 에서<br>Project URL과 anon(또는 publishable) 키를 복사해 넣어주세요.<br>이 브라우저에만 기억됩니다.</div>
+    <div class="sub">Supabase 대시보드 › <b>Project Settings › API Keys</b> 에서<br>Project URL과 anon(또는 publishable) 키를 복사해 넣어주세요.</div>
     <label>Project URL<input type="text" id="g-url" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off"></label>
-    <label>anon / publishable key<input type="text" id="g-key" placeholder="eyJhbGci… 또는 sb_publishable_…" autocomplete="off"></label>
+    <label>anon / publishable key<input type="text" id="g-key" autocomplete="off"></label>
     <div class="g-msg err" id="g-msg">${esc(err)}</div>
     <div class="gate-btns"><button class="btn primary" id="g-save">연결하기</button></div>`);
   const go = ()=>{
-    let url = document.getElementById('g-url').value.trim().replace(/\/+$/,'');
+    const url = document.getElementById('g-url').value.trim().replace(/\/+$/,'');
     const key = document.getElementById('g-key').value.trim();
     const msg = document.getElementById('g-msg');
     if(!/^https:\/\/.+/.test(url)) return msg.textContent = 'Project URL은 https:// 로 시작해야 해요.';
@@ -339,44 +413,135 @@ function renderSetup(err=''){
   };
   document.getElementById('g-save').onclick = go;
   gate.querySelectorAll('input').forEach(i=>i.onkeydown = e=>{ if(e.key==='Enter') go(); });
-  document.getElementById('g-url').focus();
 }
 
-async function startApp(session){
+function authMsg(e){
+  const m = (e && (e.message || e.code)) || String(e);
+  if(m==='Invalid login credentials') return '아이디 또는 비밀번호가 올바르지 않아요.';
+  if(/already registered|already been registered|email_exists|user_already_exists/i.test(m)) return '이미 사용 중인 아이디예요. 다른 아이디를 정해 주세요.';
+  if(m==='confirm_required' || /Email not confirmed|email_address_invalid|is invalid|confirmation/i.test(m))
+    return 'Supabase에서 "Confirm email"을 꺼야 아이디로 가입할 수 있어요. (Authentication › Sign In / Providers › Email)';
+  if(/Signups not allowed|signup_disabled/i.test(m)) return '회원가입이 꺼져 있어요. Supabase에서 "Allow new users to sign up"을 켜 주세요.';
+  if(/Password should be|weak_password/i.test(m)) return '비밀번호가 너무 짧거나 쉬워요. 6자 이상으로 정해 주세요.';
+  if(/rate limit|too many/i.test(m)) return '시도가 너무 많아요. 잠시 후 다시 해 주세요.';
+  if(/fetch|network/i.test(m)) return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+  return m;
+}
+
+function renderLogin(mode='login', note='', noteCls='err'){
+  const su = mode==='signup';
+  showGate(`
+    <h2>${su ? '회원가입' : '로그인'}</h2>
+    <div class="sub">${su ? '사용할 아이디와 비밀번호만 정하면 돼요. 이메일 등 개인정보는 받지 않아요.'
+                          : '내 업무노트를 보려면 로그인해 주세요.'}</div>
+    <form id="g-form" novalidate>
+      <label>아이디<input type="text" id="g-id" autocomplete="username" autocapitalize="off" spellcheck="false"
+        placeholder="${su ? '영문 소문자·숫자 3~20자' : ''}"></label>
+      <label>비밀번호<input type="password" id="g-pw" autocomplete="${su ? 'new-password' : 'current-password'}"
+        placeholder="${su ? '6자 이상' : ''}"></label>
+      ${su ? '<label>비밀번호 확인<input type="password" id="g-pw2" autocomplete="new-password"></label>' : ''}
+      <div class="g-msg ${noteCls}" id="g-msg">${esc(note)}</div>
+      <div class="gate-btns"><button class="btn primary" id="g-go" type="submit">${su ? '가입하고 시작하기' : '로그인'}</button></div>
+    </form>
+    <button class="g-link" id="g-switch" type="button">${su ? '이미 계정이 있어요 · 로그인' : '처음이신가요? 회원가입'}</button>`);
+  const $ = id => document.getElementById(id);
+  const msg = (t,cls='err') => { $('g-msg').className = 'g-msg '+cls; $('g-msg').textContent = t; };
+  $('g-switch').onclick = ()=> renderLogin(su ? 'login' : 'signup');
+  $('g-form').onsubmit = async e=>{
+    e.preventDefault();
+    const id = $('g-id').value.trim().toLowerCase(), pw = $('g-pw').value;
+    if(!id || !pw) return msg('아이디와 비밀번호를 입력해 주세요.');
+    if(su){
+      if(!ID_RE.test(id)) return msg('아이디는 영문 소문자, 숫자, 점(.), 밑줄(_), 하이픈(-)으로 3~20자예요.');
+      if(pw.length < 6) return msg('비밀번호는 6자 이상이어야 해요.');
+      if(pw !== $('g-pw2').value) return msg('비밀번호 확인이 일치하지 않아요.');
+    }
+    $('g-go').disabled = true; msg(su ? '가입하는 중…' : '로그인하는 중…', '');
+    try{
+      const session = su ? await signUp(id, pw) : await signIn(id, pw);
+      startApp(session, true);
+    }catch(err){
+      $('g-go').disabled = false; msg(authMsg(err));
+    }
+  };
+  $('g-id').focus();
+}
+
+async function signIn(id, pw){
+  const { data, error } = await sb.auth.signInWithPassword({ email:idToEmail(id), password:pw });
+  if(error) throw error;
+  return data.session;
+}
+async function signUp(id, pw){
+  const email = idToEmail(id);
+  // 로그인 없이(익명으로) 쓰던 데이터가 있으면 새 계정으로 그대로 이어받기
+  const { data:{ session:cur } } = await sb.auth.getSession();
+  if(cur && cur.user.is_anonymous){
+    const { error } = await sb.auth.updateUser({ email, password:pw });
+    if(!error){
+      const { data, error:e2 } = await sb.auth.refreshSession();
+      if(!e2 && data.session){ setTimeout(()=>toast('로그인 없이 쓰던 내용을 이 계정으로 옮겼어요 ✓'), 300); return data.session; }
+    } else if(/already|exists/i.test(error.message)) throw error;
+    await sb.auth.signOut({ scope:'local' });
+  }
+  const { data, error } = await sb.auth.signUp({ email, password:pw });
+  if(error) throw error;
+  if(!data.session) throw new Error('confirm_required');
+  return data.session;
+}
+
+async function startApp(session, fromLogin){
   user = session.user;
-  state.todos = {}; state.checklists = {}; state.sections = [];
-  loaded.clear();
+  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[] });
+  const t = new Date();
+  Object.assign(view, { page:'calendar', sectionId:null, year:t.getFullYear(), month:t.getMonth(),
+                        selected:todayStr(), adding:null, editing:null, expanded:null });
   gate.hidden = true; appEl.hidden = false;
   render();
-  await Promise.all([ loadSections(), ensureMonth(view.year, view.month) ]);
-  await maybeImportLocal();
+  await reloadAll();
+  const key = BRIEF_KEY + user.id;
+  if(fromLogin || lsGet(key) !== todayStr()){ lsSet(key, todayStr()); openBrief(true); }
 }
 
 /* =================== 데이터 불러오기 =================== */
+async function reloadAll(){
+  loaded.clear();
+  await Promise.all([ loadSections(), loadChecks(), loadRoutines(), ensureMonth(view.year, view.month, true) ]);
+  render();
+}
 async function loadSections(){
   const { data, error } = await sb.from('sections').select('id,name,emoji,position').order('position').order('created_at');
   if(error) return reportError(error);
   state.sections = data;
-  renderSide();
 }
-
+async function loadChecks(){
+  const { data, error } = await sb.from('checklists').select('id,date,text,done,done_at,created_at').order('date').order('created_at');
+  if(error) return reportError(error);
+  state.checks = data.map(r=>({...r, created:Date.parse(r.created_at)}));
+}
+async function loadRoutines(){
+  const since = addDays(todayStr(), -13);
+  const [r, l] = await Promise.all([
+    sb.from('routines').select('id,text,position,created_at').order('position').order('created_at'),
+    sb.from('routine_logs').select('id,routine_id,date').gte('date', since)
+  ]);
+  if(r.error || l.error) return reportError(r.error || l.error);
+  state.routines = r.data;
+  state.rlogs = {};
+  for(const x of l.data) (state.rlogs[x.date] ||= {})[x.routine_id] = x.id;
+}
 async function ensureMonth(y, m, force=false){
   const key = `${y}-${m}`;
   if(!force && (loaded.has(key) || fetching.has(key))) return;
-  fetching.add(key); if(view.page==='calendar') render();
+  fetching.add(key);
   const [s, e] = gridRange(y, m);
-  const [t, c] = await Promise.all([
-    sb.from('todos').select('id,date,text,done,emoji,memo,created_at').gte('date',s).lte('date',e).order('created_at'),
-    sb.from('checklists').select('id,date,text,done,created_at').gte('date',s).lte('date',e).order('created_at')
-  ]);
+  const t = await sb.from('todos').select(TODO_COLS).gte('date',s).lte('date',e).order('created_at');
   fetching.delete(key);
-  if(t.error || c.error){ reportError(t.error || c.error); render(); return; }
-  for(const map of [state.todos, state.checklists])
-    for(const d in map) if(d >= s && d <= e) delete map[d];
+  if(t.error){ reportError(t.error); return; }
+  for(const d in state.todos) if(d >= s && d <= e) delete state.todos[d];
   for(const r of t.data) (state.todos[r.date] ||= []).push({...r, created:Date.parse(r.created_at)});
-  for(const r of c.data) (state.checklists[r.date] ||= []).push({...r, created:Date.parse(r.created_at)});
   loaded.add(key);
-  render();
+  if(user && view.page==='calendar') render();
 }
 function goMonth(y, m){
   const d = new Date(y, m, 1);
@@ -384,24 +549,22 @@ function goMonth(y, m){
   render(); ensureMonth(view.year, view.month);
 }
 
-/* =================== 저장 (낙관적 업데이트 → Supabase) =================== */
+/* =================== 저장 (화면 먼저 → Supabase) =================== */
 let pending = 0, lastErr = null;
 async function sync(request){
   pending++; updateSync();
   let error;
   try{ ({ error } = await request); }catch(e){ error = e; }
   pending--;
-  if(error){
-    reportError(error);
-    // 실패하면 서버 상태로 되돌림
-    loaded.clear();
-    await Promise.all([ loadSections(), ensureMonth(view.year, view.month, true) ]);
-  } else if(!pending) lastErr = null;
+  if(error){ reportError(error); await reloadAll(); }   // 실패하면 서버 상태로 되돌림
+  else if(!pending) lastErr = null;
   updateSync();
 }
+const all = reqs => Promise.all(reqs).then(rs=>({ error:(rs.find(r=>r.error)||{}).error }));
 function reportError(error){
   lastErr = error.message || String(error);
   if(/JWT|token|not authenticated/i.test(lastErr)) toast('로그인이 만료됐어요. 다시 로그인해 주세요.');
+  else if(/relation .* does not exist|schema cache/i.test(lastErr)) toast('Supabase 테이블이 없어요. SQL Editor에서 schema.sql을 다시 실행해 주세요.');
   else toast('동기화 오류: ' + lastErr);
   updateSync();
 }
@@ -420,46 +583,73 @@ function toast(t){
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.hidden = true, 3500);
 }
 
-function detach(mapKey, item){
-  const l = (state[mapKey][item.date]||[]).filter(x=>x!==item);
-  if(l.length) state[mapKey][item.date] = l; else delete state[mapKey][item.date];
+// --- 할 일 ---
+function detach(item){
+  const l = (state.todos[item.date]||[]).filter(x=>x!==item);
+  if(l.length) state.todos[item.date] = l; else delete state.todos[item.date];
 }
-// 다음 근무일 (주말·공휴일 건너뜀)
-function nextWorkday(ds){
-  const d = parse(ds);
-  do d.setDate(d.getDate()+1); while(d.getDay()===0 || d.getDay()===6 || HOLIDAYS[ymd(d)]);
-  return ymd(d);
-}
-const short = ds => { const d=parse(ds); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; };
-
-// 날짜별 목록 저장소 (todos / checklists 공용)
-function listStore(table, mapKey){
-  return {
-    add(date, text, extra={}){
-      const item = { id:newId(), date, text, done:false, ...extra, created:Date.now() };
-      (state[mapKey][date] ||= []).push(item);
-      sync(sb.from(table).insert({ id:item.id, date, text, ...extra }));
-      return item;
-    },
-    update(item, patch){
-      Object.assign(item, patch);
-      sync(sb.from(table).update(patch).eq('id', item.id));
-    },
-    remove(item){
-      detach(mapKey, item);
-      sync(sb.from(table).delete().eq('id', item.id));
-    },
-    move(item, date){                       // 다른 날짜로 옮기기
-      if(item.date===date) return;
-      detach(mapKey, item);
-      item.date = date;
-      (state[mapKey][date] ||= []).push(item);
-      sync(sb.from(table).update({date}).eq('id', item.id));
-    }
-  };
-}
-const Todos  = listStore('todos', 'todos');
-const Checks = listStore('checklists', 'checklists');
+const Todos = {
+  add(date, text, extra={}){
+    const item = { id:newId(), date, text, done:false, emoji:'', memo:'', ...extra, created:Date.now() };
+    (state.todos[date] ||= []).push(item);
+    sync(sb.from('todos').insert({ id:item.id, date, text, emoji:item.emoji, memo:item.memo }));
+    return item;
+  },
+  update(item, patch){ Object.assign(item, patch); sync(sb.from('todos').update(patch).eq('id', item.id)); },
+  remove(item){ detach(item); sync(sb.from('todos').delete().eq('id', item.id)); },
+  move(item, date){
+    if(item.date===date) return;
+    detach(item); item.date = date; (state.todos[date] ||= []).push(item);
+    sync(sb.from('todos').update({date}).eq('id', item.id));
+  }
+};
+// --- 체크리스트 ---
+const Checks = {
+  add(text, date){
+    const c = { id:newId(), text, date, done:false, done_at:null, created:Date.now() };
+    state.checks.push(c);
+    sync(sb.from('checklists').insert({ id:c.id, text, date }));
+  },
+  toggle(c){
+    c.done = !c.done; c.done_at = c.done ? new Date().toISOString() : null;
+    sync(sb.from('checklists').update({ done:c.done, done_at:c.done_at }).eq('id', c.id));
+  },
+  update(c, patch){ Object.assign(c, patch); sync(sb.from('checklists').update(patch).eq('id', c.id)); },
+  remove(c){ state.checks = state.checks.filter(x=>x!==c); sync(sb.from('checklists').delete().eq('id', c.id)); },
+  clearDone(){
+    const ids = state.checks.filter(c=>c.done).map(c=>c.id);
+    if(!ids.length) return;
+    state.checks = state.checks.filter(c=>!c.done);
+    sync(sb.from('checklists').delete().in('id', ids));
+  }
+};
+// --- 아침 루틴 ---
+const routinesSorted = () => [...state.routines].sort((a,b)=>(a.position-b.position) || (a.created_at<b.created_at?-1:1));
+const Routines = {
+  add(text){
+    const r = { id:newId(), text, position:Math.max(-1, ...state.routines.map(x=>x.position))+1, created_at:new Date().toISOString() };
+    state.routines.push(r);
+    sync(sb.from('routines').insert({ id:r.id, text, position:r.position }));
+  },
+  update(r, patch){ Object.assign(r, patch); sync(sb.from('routines').update(patch).eq('id', r.id)); },
+  remove(r){
+    state.routines = state.routines.filter(x=>x!==r);
+    for(const d in state.rlogs) delete state.rlogs[d][r.id];
+    sync(sb.from('routines').delete().eq('id', r.id));
+  },
+  swap(a, b){
+    const list = routinesSorted(); list.forEach((x,i)=>x.position=i);     // 순번 정리
+    [a.position, b.position] = [b.position, a.position];
+    sync(all(list.map(x=>sb.from('routines').update({position:x.position}).eq('id', x.id))));
+  },
+  isDone(r, date){ return !!(state.rlogs[date] && state.rlogs[date][r.id]); },
+  toggle(r, date){
+    const day = (state.rlogs[date] ||= {});
+    if(day[r.id]){ const lid = day[r.id]; delete day[r.id]; sync(sb.from('routine_logs').delete().eq('id', lid)); }
+    else { const lid = newId(); day[r.id] = lid; sync(sb.from('routine_logs').insert({ id:lid, routine_id:r.id, date })); }
+  }
+};
+// --- 섹션 ---
 const Sections = {
   add(name){
     const s = { id:newId(), name, emoji:'📁', position:(Math.max(-1, ...state.sections.map(x=>x.position))+1) };
@@ -467,58 +657,41 @@ const Sections = {
     sync(sb.from('sections').insert(s));
     return s;
   },
-  remove(s){
-    state.sections = state.sections.filter(x=>x!==s);
-    sync(sb.from('sections').delete().eq('id', s.id));
-  }
+  remove(s){ state.sections = state.sections.filter(x=>x!==s); sync(sb.from('sections').delete().eq('id', s.id)); }
 };
-
-// ---------- 이전 버전(브라우저 저장) 데이터 → Supabase 옮기기 ----------
-async function maybeImportLocal(){
-  let old; try{ old = JSON.parse(lsGet(OLD_KEY)); }catch(e){}
-  if(!old) return;
-  const flat = obj => Object.entries(obj||{}).flatMap(([date,l])=>(l||[]).map(x=>({date, text:x.text, done:!!x.done, emoji:x.emoji})));
-  const todos  = flat(old.todos).map(x=>({ id:newId(), date:x.date, text:x.text, done:x.done, emoji:x.emoji||'' }));
-  const checks = flat(old.checklists).map(x=>({ id:newId(), date:x.date, text:x.text, done:x.done }));
-  const base = Math.max(-1, ...state.sections.map(x=>x.position)) + 1;
-  const secs = (old.sections||[]).filter(s=>s.name && !state.sections.some(x=>x.name===s.name))
-                 .map((s,i)=>({ id:newId(), name:s.name, emoji:s.emoji||'📁', position:base+i }));
-  if(!todos.length && !checks.length && !secs.length){ lsSet(OLD_KEY+'.backup', lsGet(OLD_KEY)); lsSet(OLD_KEY,null); return; }
-  if(!confirm(`이 브라우저에 이전 버전 데이터가 있어요.\n\n할 일 ${todos.length}개 · 체크리스트 ${checks.length}개 · 섹션 ${secs.length}개\n\nSupabase로 옮길까요? (취소하면 다음에 다시 물어봐요)`)) return;
-  const results = await Promise.all([
-    todos.length  ? sb.from('todos').insert(todos)       : {},
-    checks.length ? sb.from('checklists').insert(checks) : {},
-    secs.length   ? sb.from('sections').insert(secs)     : {}
-  ]);
-  const err = results.find(r=>r.error);
-  if(err) return reportError(err.error);
-  lsSet(OLD_KEY+'.backup', lsGet(OLD_KEY)); lsSet(OLD_KEY, null);
-  toast('기존 데이터를 Supabase로 옮겼어요 ✓');
-  loaded.clear();
-  await Promise.all([ loadSections(), ensureMonth(view.year, view.month, true) ]);
-}
 
 /* =================== 렌더링 =================== */
 function sorted(list){
   return [...list].sort((a,b)=>
-    (a.done-b.done) ||
-    ((EMO_RANK[a.emoji]??99)-(EMO_RANK[b.emoji]??99)) ||
-    (a.created-b.created));
+    (a.done-b.done) || ((EMO_RANK[a.emoji]??99)-(EMO_RANK[b.emoji]??99)) || (a.created-b.created));
 }
 function findTodo(date,id){ return (state.todos[date]||[]).find(t=>t.id===id); }
+const openChecks = () => state.checks.filter(c=>!c.done).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:a.created-b.created));
+const openRoutines = date => routinesSorted().filter(r=>!Routines.isDone(r, date));
 
 function render(){
   if(!user) return;
+  // 입력 중이던 칸(포커스·글자) 유지
+  const a = document.activeElement;
+  const keep = a && a.id && main.contains(a) && a.tagName==='INPUT' && a.type==='text' ? {id:a.id, v:a.value} : null;
   renderSide();
   if(view.page==='calendar') renderCalendar();
+  else if(view.page==='routine') renderRoutineBoard();
+  else if(view.page==='checks') renderCheckBoard();
   else renderPlaceholder();
+  if(keep){ const el = document.getElementById(keep.id); if(el && !document.querySelector('.add-in, .edit-in')){ el.value = keep.v; el.focus(); } }
+  const focusEl = main.querySelector('.add-in, .edit-in');
+  if(focusEl){ focusEl.focus(); if(focusEl.classList.contains('edit-in')) focusEl.select(); }
+  if(!modal.hidden) renderBrief();
 }
 
 function renderSide(){
-  if(!user) return;
+  const today = todayStr();
+  const rLeft = openRoutines(today).length, cLeft = openChecks().length;
   const navBtn = (page, ico, name, extra='') =>
     `<button class="nav-item ${view.page===page?'active':''}" data-nav="${page}">
        <span class="ico">${ico}</span><span class="name">${name}</span>${extra}</button>`;
+  const cnt = n => n ? `<span class="cnt" title="처리 안 한 항목">${n}</span>` : '';
   const secs = state.sections.map(s=>`
     <button class="nav-item ${view.page==='section'&&view.sectionId===s.id?'active':''}" data-sec="${s.id}">
       <span class="ico">${esc(s.emoji)}</span><span class="name">${esc(s.name)}</span>
@@ -527,7 +700,8 @@ function renderSide(){
     <div class="brand">📒 업무노트</div>
     <div class="nav-group">
       ${navBtn('calendar','📅','달력','<span class="badge">메인</span>')}
-      ${navBtn('routine','☀️','출근 루틴')}
+      ${navBtn('routine','☀️','아침 루틴', cnt(rLeft))}
+      ${navBtn('checks','✅','체크리스트', cnt(cLeft))}
       ${navBtn('fixed','🔁','고정업무')}
     </div>
     <div class="nav-group">
@@ -538,9 +712,21 @@ function renderSide(){
     <div class="side-foot">
       <div class="row"><span class="sync" id="sync"></span>
         <button id="themeBtn" title="테마 전환">${{auto:'🌗 자동',light:'☀️ 라이트',dark:'🌙 다크'}[theme]}</button></div>
-      <div class="row"><span class="who" title="로그인 없이 이 브라우저에 연결된 내 데이터">🔒 이 브라우저 전용</span></div>
+      <div class="row"><span class="who" title="로그인한 아이디">👤 ${esc(displayId(user))}</span>
+        <button id="logout">로그아웃</button></div>
     </div>`;
   updateSync();
+}
+
+function todoRowCell(t, ds){
+  if(view.editing && view.editing.kind==='todo' && view.editing.id===t.id)
+    return `<li class="todo"><input type="text" class="edit-in" data-kind="todo" data-date="${ds}" data-id="${t.id}" value="${esc(t.text)}"></li>`;
+  return `<li class="todo ${t.done?'done':''}" data-id="${t.id}" draggable="true">
+    <input type="checkbox" ${t.done?'checked':''} data-act="toggle">
+    <button class="emo ${t.emoji?'':'empty'}" data-act="emoji" title="중요도">${t.emoji||'·'}</button>
+    <span class="txt" data-act="edit" title="클릭: 상세·메모 / 더블클릭: 수정 / 끌어서 날짜 이동">${esc(t.text)}</span>
+    ${t.memo?`<span class="mi" title="${esc(t.memo)}">≡</span>`:''}
+    <button class="del" data-act="del" title="삭제">×</button></li>`;
 }
 
 function renderCalendar(){
@@ -557,53 +743,53 @@ function renderCalendar(){
     const inMonth = d.getMonth()===month;
     if(inMonth){ mTotal += list.length; mDone += done; }
     const hol = HOLIDAYS[ds];
-    const cls = ['cell',
-      !inMonth&&'other', ds===today&&'today', ds===view.selected&&'selected',
-      dow===0&&'sun', dow===6&&'sat', hol&&'holiday',
-      list.length&&done===list.length&&'alldone'].filter(Boolean).join(' ');
-
-    const items = sorted(list).map(t=>{
-      if(view.editing && view.editing.date===ds && view.editing.id===t.id){
-        return `<li class="todo"><input type="text" class="edit-in" data-date="${ds}" data-id="${t.id}" value="${esc(t.text)}"></li>`;
-      }
-      return `<li class="todo ${t.done?'done':''}" data-id="${t.id}" draggable="true">
-        <input type="checkbox" ${t.done?'checked':''} data-act="toggle">
-        <button class="emo ${t.emoji?'':'empty'}" data-act="emoji" title="중요도">${t.emoji||'·'}</button>
-        <span class="txt" data-act="edit" title="클릭: 상세·메모 / 더블클릭: 수정 / 끌어서 날짜 이동">${esc(t.text)}</span>
-        ${t.memo?`<span class="mi" title="${esc(t.memo)}">≡</span>`:''}
-        <button class="del" data-act="del" title="삭제">×</button></li>`;
-    }).join('');
-
+    const cls = ['cell', !inMonth&&'other', ds===today&&'today', ds===view.selected&&'selected',
+      dow===0&&'sun', dow===6&&'sat', hol&&'holiday', list.length&&done===list.length&&'alldone'].filter(Boolean).join(' ');
     const add = view.adding===ds
       ? `<div class="addbox"><input type="text" class="add-in" data-date="${ds}" placeholder="할 일 입력 후 Enter"></div>`
       : `<button class="add" data-act="add">＋ 할 일</button>`;
-
     cells += `<div class="${cls}" data-date="${ds}">
       <div class="chead"><span class="dnum">${d.getDate()}</span>
         <span class="hname">${hol?esc(hol):''}</span>
         ${list.length?`<span class="prog">${done}/${list.length}</span>`:''}</div>
-      <ul class="todos">${items}</ul>${add}</div>`;
+      <ul class="todos">${sorted(list).map(t=>todoRowCell(t, ds)).join('')}</ul>${add}</div>`;
   }
 
-  // 하단 체크리스트 (선택한 날짜)
-  const sel = view.selected, sd = parse(sel);
-  const cl = state.checklists[sel] || [];
-  const cDone = cl.filter(c=>c.done).length;
-  const pct = cl.length ? Math.round(cDone/cl.length*100) : 0;
-  const citems = cl.map(c=>{
-    if(view.editing && view.editing.check && view.editing.id===c.id){
-      return `<li class="citem"><input type="text" class="cedit-in" data-id="${c.id}" value="${esc(c.text)}"></li>`;
-    }
-    return `<li class="citem ${c.done?'done':''}" data-cid="${c.id}">
-      <input type="checkbox" ${c.done?'checked':''} data-cact="toggle">
-      <span class="txt" data-cact="edit" title="더블클릭하여 수정">${esc(c.text)}</span>
-      <button class="del" data-cact="del" title="삭제">×</button></li>`;
-  }).join('');
+  // ☀️ 아침 루틴 (오늘, 안 한 것만)
+  const rs = routinesSorted(), rOpen = openRoutines(today);
+  const rPct = rs.length ? Math.round((rs.length-rOpen.length)/rs.length*100) : 0;
+  const routineCard = `
+    <section class="card">
+      <div class="card-head"><h2>☀️ 아침 루틴 <span class="muted">${short(today)}</span></h2>
+        <button class="link" data-nav="routine">게시판 →</button></div>
+      ${rs.length ? `<div class="sub">${rs.length-rOpen.length}/${rs.length} 완료 · 체크하면 목록에서 사라져요</div>
+        <div class="bar"><i style="width:${rPct}%"></i></div>` : ''}
+      ${!rs.length ? '<div class="empty-msg">아침 루틴 게시판에서 매일 할 항목을 추가하세요.</div>'
+        : rOpen.length ? `<ul class="clist scroll-list">${rOpen.map(r=>`
+            <li class="citem" data-rid="${r.id}"><input type="checkbox" data-ract="toggle">
+              <span class="txt" style="cursor:default">${esc(r.text)}</span></li>`).join('')}</ul>`
+        : '<div class="done-msg">오늘 루틴 완료! 🎉</div>'}
+    </section>`;
 
+  // ✅ 체크리스트 (미처리만)
+  const oc = openChecks();
+  const checkCard = `
+    <section class="card">
+      <div class="card-head"><h2>✅ 체크리스트 <span class="muted">미처리 ${oc.length}</span></h2>
+        <button class="link" data-nav="checks">게시판 →</button></div>
+      <div class="sub">체크하면 완료 처리되어 목록에서 사라져요 (게시판에서 다시 볼 수 있어요)</div>
+      ${oc.length ? `<ul class="clist scroll-list">${oc.map(c=>`
+          <li class="citem" data-ckid="${c.id}"><input type="checkbox" data-ckact="toggle">
+            <span class="txt" style="cursor:default">${esc(c.text)}</span>
+            <span class="chip ${c.date<today?'late':''}">${c.date<today?'지남 · ':''}${short(c.date)}</span></li>`).join('')}</ul>`
+        : '<div class="empty-msg">처리할 항목이 없어요 👍</div>'}
+      <input type="text" id="cadd" placeholder="＋ 체크 항목 추가 (Enter · 오늘 날짜로)">
+    </section>`;
+
+  // 📋 할 일 상세 (선택한 날짜)
+  const sel = view.selected;
   const selTodos = state.todos[sel] || [];
-  const tDone = selTodos.filter(t=>t.done).length;
-  const undone = selTodos.length - tDone;
-  const hol = HOLIDAYS[sel];
+  const tDone = selTodos.filter(t=>t.done).length, undone = selTodos.length - tDone;
   const nwd = nextWorkday(sel);
   const ditems = sorted(selTodos).map(t=>{
     const open = view.expanded===t.id;
@@ -622,14 +808,16 @@ function renderCalendar(){
       </div>`:''}
     </li>`;
   }).join('');
+  const detailCard = `
+    <section class="card">
+      <div class="card-head"><h2>📋 할 일 상세 <span class="muted">${short(sel)}${HOLIDAYS[sel]?' · '+esc(HOLIDAYS[sel]):''}</span></h2></div>
+      <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료 · 할 일을 클릭하면 메모를 적을 수 있어요`:'등록된 할 일이 없어요. 달력 칸의 ＋ 할 일로 추가하세요.'}</div>
+      ${undone?`<button class="btn carry-all" data-tact="carryAll">못 끝낸 ${undone}개 → 다음 근무일 ${short(nwd)}로 넘기기</button>`:''}
+      ${selTodos.length?`<ul class="dlist">${ditems}</ul>`:''}
+    </section>`;
 
   const memoPrev = document.activeElement && document.activeElement.classList.contains('memo-in') ? document.activeElement : null;
   const memoFocus = memoPrev ? {id:memoPrev.dataset.id, pos:memoPrev.selectionStart} : null;
-
-  // 입력 중이던 체크 항목 텍스트 유지
-  const caddPrev = document.getElementById('cadd');
-  const caddVal = caddPrev ? caddPrev.value : '';
-  const caddFocus = caddPrev && document.activeElement === caddPrev;
 
   main.innerHTML = `
     <div class="toolbar">
@@ -637,6 +825,7 @@ function renderCalendar(){
       <h1>${year}년 ${month+1}월</h1>
       <button class="btn icon" id="next" title="다음 달">▶</button>
       <button class="btn" id="goToday">오늘</button>
+      <button class="btn" id="brief" title="오늘 할 일과 지난 미처리 건 보기">📌 오늘 브리핑</button>
       <div class="stat">
         ${isLoading?'<span class="loading">불러오는 중…</span>':''}
         <span>이번 달 할 일 <b>${mDone}</b> / ${mTotal} 완료</span>
@@ -646,30 +835,8 @@ function renderCalendar(){
       <div class="dow">${DOW.map(d=>`<div>${d}</div>`).join('')}</div>
       <div class="grid" id="grid">${cells}</div>
     </div>
+    <div class="bottom">${routineCard}${checkCard}${detailCard}</div>`;
 
-    <div class="bottom">
-      <section class="card">
-        <h2>✅ 체크리스트 <span style="font-weight:400;color:var(--muted);font-size:13px">
-          ${sd.getMonth()+1}월 ${sd.getDate()}일 (${DOW[sd.getDay()]})${hol?' · '+esc(hol):''}</span></h2>
-        <div class="sub">달력에서 날짜를 클릭하면 그 날의 체크리스트가 표시됩니다 · ${cDone}/${cl.length} 완료</div>
-        <div class="bar"><i style="width:${pct}%"></i></div>
-        ${cl.length?`<ul class="clist" id="clist">${citems}</ul>`:'<div class="empty-msg">아직 체크리스트가 없어요.</div>'}
-        <input type="text" id="cadd" placeholder="＋ 체크 항목 추가 (Enter)">
-      </section>
-      <section class="card">
-        <h2>📋 할 일 상세 <span style="font-weight:400;color:var(--muted);font-size:13px">${short(sel)}</span></h2>
-        <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료 · 할 일을 클릭하면 메모를 적을 수 있어요`:'등록된 할 일이 없어요. 달력 칸의 ＋ 할 일로 추가하세요.'}</div>
-        ${undone?`<button class="btn carry-all" data-tact="carryAll">못 끝낸 ${undone}개 → 다음 근무일 ${short(nwd)}로 넘기기</button>`:''}
-        ${selTodos.length?`<ul class="dlist">${ditems}</ul>`:''}
-        <div class="sub" style="margin-top:10px">☀️ 출근 루틴 · 🔁 고정업무는 5단계에서 이 자리에 함께 표시됩니다.</div>
-      </section>
-    </div>`;
-
-  const cadd = document.getElementById('cadd');
-  cadd.value = caddVal;
-  const focusEl = document.querySelector('.add-in, .edit-in, .cedit-in');
-  if(focusEl){ focusEl.focus(); if(!focusEl.classList.contains('add-in')) focusEl.select(); }
-  else if(caddFocus) cadd.focus();
   if(memoFocus){
     const m = main.querySelector(`.memo-in[data-id="${memoFocus.id}"]`);
     if(m){ m.focus(); m.setSelectionRange(memoFocus.pos, memoFocus.pos); }
@@ -678,21 +845,171 @@ function renderCalendar(){
 }
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.max(64, t.scrollHeight+2)+'px'; }
 
+function editingInput(kind, item){
+  return `<input type="text" class="edit-in" data-kind="${kind}" data-id="${item.id}" value="${esc(item.text)}">`;
+}
+
+function renderRoutineBoard(){
+  const today = todayStr(), rs = routinesSorted();
+  const done = rs.filter(r=>Routines.isDone(r, today)).length;
+  const days = Array.from({length:7}, (_,i)=>addDays(today, i-6));
+  const rows = rs.map((r,i)=>{
+    const editing = view.editing && view.editing.kind==='routine' && view.editing.id===r.id;
+    const d = Routines.isDone(r, today);
+    return `<div class="brow ${d?'done':''}" data-rid="${r.id}">
+      <input type="checkbox" ${d?'checked':''} data-ract="toggle" title="오늘 완료">
+      ${editing ? editingInput('routine', r) : `<span class="txt" data-edit="routine" title="더블클릭하여 수정">${esc(r.text)}</span>`}
+      <button class="ord" data-ract="up" title="위로" ${i===0?'disabled':''}>↑</button>
+      <button class="ord" data-ract="down" title="아래로" ${i===rs.length-1?'disabled':''}>↓</button>
+      <button class="del" data-ract="del" title="삭제">×</button></div>`;
+  }).join('');
+  const hist = rs.length ? `
+    <section class="card">
+      <h2>최근 7일 기록</h2>
+      <div class="sub">날마다 체크한 기록이 남아요</div>
+      <div class="hist-wrap"><table class="hist">
+        <thead><tr><th>항목</th>${days.map(d=>`<th class="${d===today?'today':''}">${short(d)}</th>`).join('')}<th>달성</th></tr></thead>
+        <tbody>${rs.map(r=>{
+          const n = days.filter(d=>Routines.isDone(r,d)).length;
+          return `<tr><td>${esc(r.text)}</td>${days.map(d=>`<td class="${d===today?'today':''}">${Routines.isDone(r,d)?'<span class="y">✓</span>':'<span class="n">·</span>'}</td>`).join('')}<td>${n}/7</td></tr>`;
+        }).join('')}</tbody></table></div>
+    </section>` : '';
+  main.innerHTML = `
+    <div class="board">
+      <div class="toolbar"><h1 style="text-align:left;margin:0">☀️ 아침 루틴</h1></div>
+      <div class="page-sub">출근하면 매일 할 일을 등록해 두세요. 체크는 매일 0시에 초기화되고, 기록은 남아요.</div>
+      <section class="card">
+        <div class="card-head"><h2>오늘 <span class="muted">${short(today)} · ${done}/${rs.length} 완료</span></h2></div>
+        <div class="bar" style="margin-top:8px"><i style="width:${rs.length?Math.round(done/rs.length*100):0}%"></i></div>
+        ${rs.length ? rows : '<div class="empty-msg">아직 루틴이 없어요. 예: 메일함 확인, 일정 확인, 어제 미처리 건 확인</div>'}
+        <div class="addrow" style="margin-top:10px"><input type="text" id="radd" placeholder="＋ 루틴 항목 추가 (Enter)"></div>
+      </section>
+      ${hist}
+    </div>`;
+}
+
+function renderCheckBoard(){
+  const today = todayStr();
+  const open = openChecks();
+  const doneL = state.checks.filter(c=>c.done).sort((a,b)=>(b.done_at||'').localeCompare(a.done_at||''));
+  const list = view.checkTab==='open' ? open : view.checkTab==='done' ? doneL : [...open, ...doneL];
+  const rows = list.map(c=>{
+    const editing = view.editing && view.editing.kind==='check' && view.editing.id===c.id;
+    const late = !c.done && c.date < today;
+    return `<div class="brow ${c.done?'done':''}" data-ckid="${c.id}">
+      <input type="checkbox" ${c.done?'checked':''} data-ckact="toggle">
+      ${editing ? editingInput('check', c) : `<span class="txt" data-edit="check" title="더블클릭하여 수정">${esc(c.text)}</span>`}
+      <span class="chip ${late?'late':''}" title="등록(기한) 날짜">${late?'지남 · ':''}${short(c.date)}</span>
+      ${c.done && c.done_at ? `<span class="when">완료 ${short(ymd(new Date(c.done_at)))}</span>` : ''}
+      <button class="del" data-ckact="del" title="삭제">×</button></div>`;
+  }).join('');
+  const tab = (k, label, n) => `<button class="tab ${view.checkTab===k?'on':''}" data-tab="${k}">${label} ${n}</button>`;
+  main.innerHTML = `
+    <div class="board">
+      <div class="toolbar"><h1 style="text-align:left;margin:0">✅ 체크리스트</h1></div>
+      <div class="page-sub">확인하고 처리해야 할 항목을 모아 두는 게시판이에요. 처리하지 않은 항목만 메인 화면에 보여요.</div>
+      <section class="card">
+        <div class="addrow">
+          <input type="text" id="bcadd" placeholder="체크 항목 입력 (Enter)">
+          <input type="date" id="bcdate" value="${view.bcDate}" title="날짜(기한)">
+          <button class="btn primary" id="bcaddBtn">추가</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="tabs">
+          ${tab('open','미처리',open.length)}${tab('done','완료',doneL.length)}${tab('all','전체',state.checks.length)}
+          <span class="spacer"></span>
+          ${view.checkTab==='done' && doneL.length ? '<button class="link" id="clearDone">완료 항목 모두 삭제</button>' : ''}
+        </div>
+        ${list.length ? rows : `<div class="empty-msg">${view.checkTab==='open'?'처리할 항목이 없어요 👍':'항목이 없어요.'}</div>`}
+      </section>
+    </div>`;
+}
+
 function renderPlaceholder(){
-  const info = {
-    routine:['☀️','출근 루틴','5단계에서 구현 예정: 매일 아침 체크하고 다음 날 자동 초기화되는 루틴 목록'],
-    fixed:['🔁','고정업무','5단계에서 구현 예정: 매일/요일/매월 반복 업무 → 달력에 자동 표시'],
-  };
   let ico, title, desc;
   if(view.page==='section'){
     const s = state.sections.find(x=>x.id===view.sectionId);
     if(!s){ view.page='calendar'; return render(); }
-    ico=esc(s.emoji); title=esc(s.name); desc='6단계에서 구현 예정: 섹션 안에 페이지를 만들고 텍스트·체크리스트 블록 작성';
-  } else [ico,title,desc] = info[view.page];
+    ico=esc(s.emoji); title=esc(s.name); desc='다음 단계에서 구현 예정: 섹션 안에 페이지를 만들고 텍스트·체크리스트 블록 작성';
+  } else { ico='🔁'; title='고정업무'; desc='다음 단계에서 구현 예정: 매일/요일/매월 반복 업무 → 달력에 자동 표시'; }
   main.innerHTML = `
     <div class="toolbar"><h1 style="text-align:left;margin:0">${ico} ${title}</h1></div>
     <div class="placeholder"><div class="big">${ico}</div>${desc}</div>`;
 }
+
+/* =================== 오늘 브리핑 팝업 =================== */
+let briefOverdue = [];
+function adopt(r){        // 서버에서 받은 할 일을 화면 상태와 같은 객체로 맞춤
+  const list = (state.todos[r.date] ||= []);
+  let t = list.find(x=>x.id===r.id);
+  if(!t){ t = {...r, created:Date.parse(r.created_at)}; list.push(t); }
+  return t;
+}
+async function openBrief(auto=false){
+  const t = todayStr();
+  const [od, td] = await Promise.all([
+    sb.from('todos').select(TODO_COLS).eq('done', false).lt('date', t).order('date').order('created_at'),
+    sb.from('todos').select(TODO_COLS).eq('date', t).order('created_at')
+  ]);
+  if(od.error || td.error) return reportError(od.error || td.error);
+  briefOverdue = od.data.map(adopt);
+  td.data.forEach(adopt);
+  if(auto && !briefOverdue.length && !td.data.length){ toast('오늘 할 일과 밀린 일이 없어요 🙌'); return; }
+  modal.hidden = false;
+  render();
+}
+function closeBrief(){ modal.hidden = true; render(); }
+function renderBrief(){
+  const today = todayStr();
+  const overdue = briefOverdue.filter(t=>t.date < today && (state.todos[t.date]||[]).includes(t));
+  const lateOpen = overdue.filter(t=>!t.done);
+  const todays = sorted(state.todos[today] || []);
+  const tDone = todays.filter(t=>t.done).length;
+  const rLeft = openRoutines(today).length;
+  const row = (t, late) => `
+    <div class="mrow ${t.done?'done':''}" data-bid="${t.id}" data-bdate="${t.date}">
+      <input type="checkbox" ${t.done?'checked':''} data-bact="toggle">
+      <span class="emo">${t.emoji||'·'}</span>
+      <span class="txt">${esc(t.text)}</span>
+      ${late ? `<span class="chip late">${short(t.date)} · ${daysBetween(t.date, today)}일 지남</span>
+        ${t.done ? '' : '<button class="mini" data-bact="today">오늘로</button>'}` : ''}
+    </div>`;
+  modal.innerHTML = `
+    <div class="modal-card" role="dialog" aria-label="오늘 브리핑">
+      <div class="m-head">
+        <div><div class="m-date">${longDate(today)}</div><h2>오늘의 브리핑 👋</h2></div>
+        <button class="x" data-bact="close" title="닫기">×</button>
+      </div>
+      ${overdue.length ? `
+        <div class="m-sec late"><h3>⏰ 지난 미처리 ${lateOpen.length}건</h3>
+          ${lateOpen.length ? '<button class="mini" data-bact="allToday">모두 오늘로 가져오기</button>' : ''}</div>
+        ${overdue.map(t=>row(t, true)).join('')}` : ''}
+      <div class="m-sec"><h3>📌 오늘 할 일 ${todays.length}건 ${todays.length?`<span class="muted">· ${tDone} 완료</span>`:''}</h3></div>
+      ${todays.length ? todays.map(t=>row(t, false)).join('') : '<div class="empty-msg">오늘 등록된 할 일이 없어요.</div>'}
+      ${rLeft ? `<div class="m-note"><span>☀️ 아침 루틴 ${rLeft}개가 남아 있어요</span><button class="link" data-bact="routine">루틴 보기 →</button></div>` : ''}
+      <div class="m-foot"><button class="btn primary" data-bact="close">확인</button></div>
+    </div>`;
+}
+modal.addEventListener('click', e=>{
+  if(e.target===modal) return closeBrief();
+  const a = e.target.dataset.bact; if(!a) return;
+  const today = todayStr();
+  if(a==='close') return closeBrief();
+  if(a==='routine'){ view.page='routine'; return closeBrief(); }
+  if(a==='allToday'){
+    const list = briefOverdue.filter(t=>!t.done && t.date < today);
+    list.forEach(t=>Todos.move(t, today));
+    toast(`지난 미처리 ${list.length}건을 오늘로 가져왔어요`);
+    return render();
+  }
+  const row = e.target.closest('[data-bid]'); if(!row) return;
+  const t = findTodo(row.dataset.bdate, row.dataset.bid); if(!t) return;
+  if(a==='toggle') Todos.update(t, {done:!t.done});
+  if(a==='today'){ Todos.move(t, today); toast(`'${t.text}'을(를) 오늘로 가져왔어요`); }
+  render();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !modal.hidden) closeBrief(); });
 
 /* =================== 이벤트 =================== */
 // 사이드바
@@ -729,20 +1046,51 @@ document.getElementById('side').addEventListener('click', e=>{
     theme = order[(order.indexOf(theme)+1)%3];
     lsSet(THEME_KEY, theme); applyTheme(); renderSide();
   }
+  if(e.target.id==='logout'){
+    flushMemo();
+    if(pending && !confirm('아직 저장 중인 항목이 있어요. 그래도 로그아웃할까요?')) return;
+    sb.auth.signOut();
+  }
 });
 function applyTheme(){
   if(theme==='auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', theme);
 }
 
-// 메인 (달력 + 하단)
+// 메인 클릭
 main.addEventListener('click', e=>{
-  const id = e.target.id;
+  const id = e.target.id, today = todayStr();
   if(id==='prev') return goMonth(view.year, view.month-1);
   if(id==='next') return goMonth(view.year, view.month+1);
   if(id==='goToday'){ const t=new Date(); view.selected=todayStr(); return goMonth(t.getFullYear(), t.getMonth()); }
+  if(id==='brief') return openBrief(false);
+  const nav = e.target.closest('[data-nav]');
+  if(nav){ view.page = nav.dataset.nav; view.editing = null; return render(); }
 
-  // 하단 오른쪽: 할 일 상세
+  // 아침 루틴 (메인 카드 + 게시판)
+  const rItem = e.target.closest('[data-rid]');
+  if(rItem && e.target.dataset.ract){
+    const r = state.routines.find(x=>x.id===rItem.dataset.rid); if(!r) return;
+    const a = e.target.dataset.ract, list = routinesSorted(), i = list.indexOf(r);
+    if(a==='toggle') Routines.toggle(r, today);
+    if(a==='up' && i>0) Routines.swap(r, list[i-1]);
+    if(a==='down' && i<list.length-1) Routines.swap(r, list[i+1]);
+    if(a==='del' && confirm(`'${r.text}' 루틴을 삭제할까요? (지난 기록도 함께 지워져요)`)) Routines.remove(r);
+    return render();
+  }
+  // 체크리스트 (메인 카드 + 게시판)
+  const cItem = e.target.closest('[data-ckid]');
+  if(cItem && e.target.dataset.ckact){
+    const c = state.checks.find(x=>x.id===cItem.dataset.ckid); if(!c) return;
+    if(e.target.dataset.ckact==='toggle'){ Checks.toggle(c); if(view.page==='calendar' && c.done) toast(`'${c.text}' 완료 처리했어요`); }
+    if(e.target.dataset.ckact==='del') Checks.remove(c);
+    return render();
+  }
+  if(e.target.dataset.tab){ view.checkTab = e.target.dataset.tab; view.editing=null; return render(); }
+  if(id==='clearDone'){ if(confirm('완료한 체크 항목을 모두 삭제할까요?')){ Checks.clearDone(); render(); } return; }
+  if(id==='bcaddBtn') return addBoardCheck();
+
+  // 할 일 상세
   if(e.target.dataset.tact==='carryAll'){
     const list = (state.todos[view.selected]||[]).filter(t=>!t.done);
     const to = nextWorkday(view.selected);
@@ -762,37 +1110,24 @@ main.addEventListener('click', e=>{
     return;
   }
 
-  // 하단 체크리스트
-  const citem = e.target.closest('[data-cid]');
-  if(citem){
-    const c = (state.checklists[view.selected]||[]).find(x=>x.id===citem.dataset.cid);
-    const act = e.target.dataset.cact;
-    if(act==='toggle'){ Checks.update(c, {done:!c.done}); render(); }
-    if(act==='del'){ Checks.remove(c); render(); }
-    return;
-  }
-
   // 달력 칸
   const cell = e.target.closest('.cell');
   if(!cell) return;
   const date = cell.dataset.date;
   const li = e.target.closest('.todo');
   const act = e.target.dataset.act;
-
   if(li && act){
     const t = findTodo(date, li.dataset.id);
     if(act==='toggle'){ Todos.update(t, {done:!t.done}); return render(); }
     if(act==='del'){ Todos.remove(t); return render(); }
     if(act==='emoji'){ openPop(e.target, date, t.id); return; }
-    if(act==='edit'){                       // 클릭 → 아래 상세에서 메모 열기
+    if(act==='edit'){
       if(view.selected!==date || view.expanded!==t.id){ view.selected=date; view.expanded=t.id; render(); }
       return;
     }
   }
   if(act==='add'){ view.adding=date; view.selected=date; view.editing=null; return render(); }
   if(e.target.tagName==='INPUT') return;
-
-  // 칸 클릭 → 날짜 선택 (다른 달 날짜면 그 달로 이동)
   view.selected = date;
   const d = parse(date);
   if(d.getMonth()!==view.month) return goMonth(d.getFullYear(), d.getMonth());
@@ -802,38 +1137,36 @@ main.addEventListener('click', e=>{
 // 더블클릭 = 수정 / 빈 곳 더블클릭 = 할 일 추가
 main.addEventListener('dblclick', e=>{
   if(e.target.dataset.act==='edit'){
-    view.editing = {date:e.target.closest('.cell').dataset.date, id:e.target.closest('.todo').dataset.id};
-    view.adding = null; render();
-  } else if(e.target.dataset.cact==='edit'){
-    view.editing = {check:true, id:e.target.closest('[data-cid]').dataset.cid}; render();
+    view.editing = {kind:'todo', id:e.target.closest('.todo').dataset.id}; view.adding = null; render();
+  } else if(e.target.dataset.edit){
+    const row = e.target.closest('[data-rid],[data-ckid]');
+    view.editing = {kind:e.target.dataset.edit, id:row.dataset.rid || row.dataset.ckid}; render();
   } else if(e.target.closest('.cell') && !e.target.closest('.todo') && e.target.tagName!=='INPUT'){
     view.adding = e.target.closest('.cell').dataset.date; render();
   }
 });
 
 // 키 입력
+function addBoardCheck(){
+  const inp = document.getElementById('bcadd'), v = inp.value.trim();
+  view.bcDate = document.getElementById('bcdate').value || todayStr();
+  if(!v) return inp.focus();
+  Checks.add(v, view.bcDate);
+  inp.value = ''; render(); document.getElementById('bcadd').focus();
+}
 main.addEventListener('keydown', e=>{
-  const el = e.target;
+  const el = e.target, enter = e.key==='Enter' && !e.isComposing;
   if(el.classList.contains('add-in')){
-    if(e.key==='Enter' && !e.isComposing){
-      const v = el.value.trim();
-      if(v) Todos.add(el.dataset.date, v, {emoji:''});
-      render();                       // 입력창 유지 → 연속 입력
-    } else if(e.key==='Escape'){ view.adding=null; render(); }
+    if(enter){ const v = el.value.trim(); if(v) Todos.add(el.dataset.date, v); render(); }
+    else if(e.key==='Escape'){ view.adding=null; render(); }
   }
   if(el.classList.contains('edit-in')){
-    if(e.key==='Enter' && !e.isComposing) commitEdit(el);
+    if(enter) commitEdit(el);
     else if(e.key==='Escape'){ view.editing=null; render(); }
   }
-  if(el.classList.contains('cedit-in')){
-    if(e.key==='Enter' && !e.isComposing) commitCEdit(el);
-    else if(e.key==='Escape'){ view.editing=null; render(); }
-  }
-  if(el.id==='cadd' && e.key==='Enter' && !e.isComposing){
-    const v = el.value.trim(); if(!v) return;
-    Checks.add(view.selected, v);
-    el.value = ''; render();
-  }
+  if(el.id==='cadd' && enter){ const v = el.value.trim(); if(!v) return; Checks.add(v, todayStr()); el.value=''; render(); }
+  if(el.id==='radd' && enter){ const v = el.value.trim(); if(!v) return; Routines.add(v); el.value=''; render(); }
+  if(el.id==='bcadd' && enter) addBoardCheck();
 });
 main.addEventListener('focusout', e=>{
   const el = e.target;
@@ -841,10 +1174,20 @@ main.addEventListener('focusout', e=>{
     if(!el.isConnected) return;
     if(el.classList.contains('add-in')){ view.adding=null; render(); }
     else if(el.classList.contains('edit-in')) commitEdit(el);
-    else if(el.classList.contains('cedit-in')) commitCEdit(el);
     else if(el.classList.contains('memo-in')){ flushMemo(); if(document.activeElement===document.body) render(); }
   },120);
 });
+function commitEdit(el){
+  const v = el.value.trim(), id = el.dataset.id, kind = el.dataset.kind;
+  view.editing = null;
+  if(v){
+    if(kind==='todo'){ const t = findTodo(el.dataset.date, id); if(t && v!==t.text) Todos.update(t, {text:v}); }
+    if(kind==='check'){ const c = state.checks.find(x=>x.id===id); if(c && v!==c.text) Checks.update(c, {text:v}); }
+    if(kind==='routine'){ const r = state.routines.find(x=>x.id===id); if(r && v!==r.text) Routines.update(r, {text:v}); }
+  }
+  render();
+}
+
 // 메모: 입력 멈추고 0.7초 뒤 자동 저장
 let memoTimer = null, memoItem = null;
 function flushMemo(){
@@ -862,6 +1205,7 @@ main.addEventListener('input', e=>{
   clearTimeout(memoTimer); memoTimer = setTimeout(flushMemo, 700);
 });
 main.addEventListener('change', e=>{
+  if(e.target.id==='bcdate'){ view.bcDate = e.target.value || todayStr(); return; }
   if(!e.target.classList.contains('move-date') || !e.target.value) return;
   const t = findTodo(view.selected, e.target.dataset.id); if(!t || t.date===e.target.value) return;
   flushMemo();
@@ -907,19 +1251,6 @@ main.addEventListener('dragend', ()=>{
   drag = null;
   main.querySelectorAll('.dragover,.dragging').forEach(x=>x.classList.remove('dragover','dragging'));
 });
-
-function commitEdit(el){
-  const t = findTodo(el.dataset.date, el.dataset.id); const v = el.value.trim();
-  view.editing = null;
-  if(t && v && v!==t.text) Todos.update(t, {text:v});
-  render();
-}
-function commitCEdit(el){
-  const c = (state.checklists[view.selected]||[]).find(x=>x.id===el.dataset.id); const v = el.value.trim();
-  view.editing = null;
-  if(c && v && v!==c.text) Checks.update(c, {text:v});
-  render();
-}
 
 // ---------- 이모지 팝업 ----------
 const pop = document.getElementById('pop');
