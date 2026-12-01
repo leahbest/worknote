@@ -63,18 +63,65 @@ create table if not exists public.routine_logs (
 );
 create index if not exists routine_logs_user_date_idx on public.routine_logs (user_id, date);
 
+-- ---------- 고정업무 (반복 업무) ----------
+create table if not exists public.recurring (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  text        text not null,
+  emoji       text not null default '',
+  rule        text not null default 'weekly',        -- daily(매일) | weekdays(평일) | weekly(매주) | monthly(매월)
+  weekdays    integer[] not null default '{}',       -- 매주: 0(일)~6(토)
+  month_day   integer not null default 1,            -- 매월: 1~31, 0 = 말일
+  holiday     text not null default 'skip',          -- 주말·공휴일이면: keep(그대로) | skip(건너뜀) | before(앞 근무일) | after(다음 근무일)
+  start_date  date not null default current_date,
+  active      boolean not null default true,
+  position    integer not null default 0,
+  created_at  timestamptz not null default now()
+);
+create index if not exists recurring_user_idx on public.recurring (user_id);
+
+-- ---------- 고정업무 날짜별 완료 기록 ----------
+create table if not exists public.recurring_logs (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  recurring_id  uuid not null references public.recurring (id) on delete cascade,
+  date          date not null,
+  created_at    timestamptz not null default now(),
+  unique (recurring_id, date)
+);
+create index if not exists recurring_logs_user_date_idx on public.recurring_logs (user_id, date);
+
+-- ---------- 내 섹션의 메모 페이지 (블록 편집기 내용 = JSON) ----------
+create table if not exists public.pages (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  section_id  uuid not null references public.sections (id) on delete cascade,
+  title       text not null default '',
+  content     jsonb not null default '{}'::jsonb,
+  position    integer not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists pages_user_section_idx on public.pages (user_id, section_id);
+
 -- ---------- 보안: 로그인한 본인 데이터만 읽고 쓸 수 있음 (RLS) ----------
 alter table public.todos        enable row level security;
 alter table public.checklists   enable row level security;
 alter table public.sections     enable row level security;
 alter table public.routines     enable row level security;
 alter table public.routine_logs enable row level security;
+alter table public.recurring      enable row level security;
+alter table public.recurring_logs enable row level security;
+alter table public.pages          enable row level security;
 
 drop policy if exists "own todos"        on public.todos;
 drop policy if exists "own checklists"   on public.checklists;
 drop policy if exists "own sections"     on public.sections;
 drop policy if exists "own routines"     on public.routines;
 drop policy if exists "own routine_logs" on public.routine_logs;
+drop policy if exists "own recurring"      on public.recurring;
+drop policy if exists "own recurring_logs" on public.recurring_logs;
+drop policy if exists "own pages"          on public.pages;
 
 create policy "own todos" on public.todos for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
@@ -86,9 +133,17 @@ create policy "own routines" on public.routines for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own routine_logs" on public.routine_logs for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "own recurring" on public.recurring for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "own recurring_logs" on public.recurring_logs for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+create policy "own pages" on public.pages for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 -- 로그인 사용자만 API 로 접근 (비로그인 anon 은 접근 불가)
-revoke all on public.todos, public.checklists, public.sections, public.routines, public.routine_logs from anon;
+revoke all on public.todos, public.checklists, public.sections, public.routines, public.routine_logs,
+  public.recurring, public.recurring_logs, public.pages from anon;
 grant select, insert, update, delete
-  on public.todos, public.checklists, public.sections, public.routines, public.routine_logs
+  on public.todos, public.checklists, public.sections, public.routines, public.routine_logs,
+     public.recurring, public.recurring_logs, public.pages
   to authenticated;
