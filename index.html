@@ -100,6 +100,32 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .todo:hover .del{opacity:1}
 .todo .del:hover{color:var(--sun)}
 .todo input[type=text]{padding:1px 4px;font-size:12.5px}
+.todo[draggable=true]{cursor:grab}
+.todo.dragging{opacity:.35}
+.cell.dragover{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.todo .mi{flex:none;color:var(--muted);font-size:11px;line-height:1.6}
+.dlist{list-style:none;margin:0 0 6px;padding:0}
+.ditem{border-radius:8px}
+.ditem.open{background:var(--hover);margin:4px 0}
+.drow{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:8px}
+.drow:hover{background:var(--hover)}
+.drow .emo{width:22px;text-align:center;border-radius:4px}
+.drow .emo.empty{color:var(--line-strong)}
+.drow .emo:hover{background:var(--line)}
+.drow .txt{flex:1;cursor:pointer;word-break:break-all}
+.ditem.done .drow .txt{text-decoration:line-through;color:var(--done)}
+.drow .mi{color:var(--muted);font-size:12px}
+.drow .del{opacity:0;color:var(--muted)}
+.drow:hover .del{opacity:1}
+.drow .del:hover{color:var(--sun)}
+.mini{font-size:11.5px;color:var(--accent);border:1px solid var(--line-strong);border-radius:5px;padding:1px 7px;white-space:nowrap;background:var(--panel)}
+.mini:hover{border-color:var(--accent)}
+.dmore{padding:0 8px 10px 36px;display:flex;flex-direction:column;gap:8px}
+.dmore textarea{font:inherit;font-size:13px;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:7px 9px;min-height:64px;resize:vertical;outline:none;width:100%;line-height:1.55}
+.dmore textarea:focus{border-color:var(--accent)}
+.dmore .mv{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dmore input[type=date]{font:inherit;font-size:12.5px;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:5px;padding:2px 6px}
+.carry-all{margin:2px 0 10px;font-size:12.5px;padding:4px 10px}
 .add{margin-top:2px;font-size:12px;color:var(--muted);text-align:left;padding:3px 4px;border-radius:4px;opacity:0}
 .cell:hover .add,.cell.selected .add{opacity:1}
 .add:hover{background:var(--hover);color:var(--text)}
@@ -240,7 +266,7 @@ const now = new Date();
 const view = {
   page:'calendar', sectionId:null,
   year:now.getFullYear(), month:now.getMonth(),
-  selected:todayStr(), adding:null, editing:null
+  selected:todayStr(), adding:null, editing:null, expanded:null
 };
 let theme = lsGet(THEME_KEY) || 'auto';
 applyTheme();
@@ -385,7 +411,7 @@ function updateSync(){
   else if(lastErr){ el.className='sync err'; el.textContent='⚠️ 동기화 오류'; el.title=lastErr; }
   else { el.className='sync'; el.textContent='☁️ 동기화됨'; el.title='Supabase에 저장됨'; }
 }
-addEventListener('beforeunload', e=>{ if(pending){ e.preventDefault(); e.returnValue=''; } });
+addEventListener('beforeunload', e=>{ flushMemo(); if(pending){ e.preventDefault(); e.returnValue=''; } });
 
 let toastTimer;
 function toast(t){
@@ -393,6 +419,18 @@ function toast(t){
   el.textContent = t; el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.hidden = true, 3500);
 }
+
+function detach(mapKey, item){
+  const l = (state[mapKey][item.date]||[]).filter(x=>x!==item);
+  if(l.length) state[mapKey][item.date] = l; else delete state[mapKey][item.date];
+}
+// 다음 근무일 (주말·공휴일 건너뜀)
+function nextWorkday(ds){
+  const d = parse(ds);
+  do d.setDate(d.getDate()+1); while(d.getDay()===0 || d.getDay()===6 || HOLIDAYS[ymd(d)]);
+  return ymd(d);
+}
+const short = ds => { const d=parse(ds); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; };
 
 // 날짜별 목록 저장소 (todos / checklists 공용)
 function listStore(table, mapKey){
@@ -408,9 +446,15 @@ function listStore(table, mapKey){
       sync(sb.from(table).update(patch).eq('id', item.id));
     },
     remove(item){
-      const l = state[mapKey][item.date].filter(x=>x!==item);
-      if(l.length) state[mapKey][item.date] = l; else delete state[mapKey][item.date];
+      detach(mapKey, item);
       sync(sb.from(table).delete().eq('id', item.id));
+    },
+    move(item, date){                       // 다른 날짜로 옮기기
+      if(item.date===date) return;
+      detach(mapKey, item);
+      item.date = date;
+      (state[mapKey][date] ||= []).push(item);
+      sync(sb.from(table).update({date}).eq('id', item.id));
     }
   };
 }
@@ -522,10 +566,11 @@ function renderCalendar(){
       if(view.editing && view.editing.date===ds && view.editing.id===t.id){
         return `<li class="todo"><input type="text" class="edit-in" data-date="${ds}" data-id="${t.id}" value="${esc(t.text)}"></li>`;
       }
-      return `<li class="todo ${t.done?'done':''}" data-id="${t.id}">
+      return `<li class="todo ${t.done?'done':''}" data-id="${t.id}" draggable="true">
         <input type="checkbox" ${t.done?'checked':''} data-act="toggle">
         <button class="emo ${t.emoji?'':'empty'}" data-act="emoji" title="중요도">${t.emoji||'·'}</button>
-        <span class="txt" data-act="edit" title="더블클릭하여 수정">${esc(t.text)}</span>
+        <span class="txt" data-act="edit" title="클릭: 상세·메모 / 더블클릭: 수정 / 끌어서 날짜 이동">${esc(t.text)}</span>
+        ${t.memo?`<span class="mi" title="${esc(t.memo)}">≡</span>`:''}
         <button class="del" data-act="del" title="삭제">×</button></li>`;
     }).join('');
 
@@ -557,7 +602,29 @@ function renderCalendar(){
 
   const selTodos = state.todos[sel] || [];
   const tDone = selTodos.filter(t=>t.done).length;
+  const undone = selTodos.length - tDone;
   const hol = HOLIDAYS[sel];
+  const nwd = nextWorkday(sel);
+  const ditems = sorted(selTodos).map(t=>{
+    const open = view.expanded===t.id;
+    return `<li class="ditem ${t.done?'done':''} ${open?'open':''}" data-tid="${t.id}">
+      <div class="drow">
+        <input type="checkbox" ${t.done?'checked':''} data-tact="toggle">
+        <button class="emo ${t.emoji?'':'empty'}" data-tact="emoji" title="중요도">${t.emoji||'·'}</button>
+        <span class="txt" data-tact="open" title="클릭하여 메모 열기/닫기">${esc(t.text)}</span>
+        ${t.memo&&!open?'<span class="mi" title="메모 있음">≡</span>':''}
+        ${t.done?'':`<button class="mini" data-tact="carry" title="다음 근무일로 넘기기">→ ${short(nwd)}</button>`}
+        <button class="del" data-tact="del" title="삭제">×</button>
+      </div>
+      ${open?`<div class="dmore">
+        <textarea class="memo-in" data-id="${t.id}" placeholder="메모를 적어 두세요 (자동 저장)">${esc(t.memo||'')}</textarea>
+        <label class="mv">다른 날짜로 옮기기 <input type="date" class="move-date" data-id="${t.id}" value="${sel}"></label>
+      </div>`:''}
+    </li>`;
+  }).join('');
+
+  const memoPrev = document.activeElement && document.activeElement.classList.contains('memo-in') ? document.activeElement : null;
+  const memoFocus = memoPrev ? {id:memoPrev.dataset.id, pos:memoPrev.selectionStart} : null;
 
   // 입력 중이던 체크 항목 텍스트 유지
   const caddPrev = document.getElementById('cadd');
@@ -590,10 +657,10 @@ function renderCalendar(){
         <input type="text" id="cadd" placeholder="＋ 체크 항목 추가 (Enter)">
       </section>
       <section class="card">
-        <h2>📋 이 날의 할 일 요약</h2>
-        <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료`:'등록된 할 일이 없어요'}</div>
-        ${selTodos.length?`<ul class="clist">${sorted(selTodos).map(t=>`
-          <li class="citem ${t.done?'done':''}"><span>${t.emoji||'▫️'}</span><span class="txt" style="cursor:default">${esc(t.text)}</span></li>`).join('')}</ul>`:''}
+        <h2>📋 할 일 상세 <span style="font-weight:400;color:var(--muted);font-size:13px">${short(sel)}</span></h2>
+        <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료 · 할 일을 클릭하면 메모를 적을 수 있어요`:'등록된 할 일이 없어요. 달력 칸의 ＋ 할 일로 추가하세요.'}</div>
+        ${undone?`<button class="btn carry-all" data-tact="carryAll">못 끝낸 ${undone}개 → 다음 근무일 ${short(nwd)}로 넘기기</button>`:''}
+        ${selTodos.length?`<ul class="dlist">${ditems}</ul>`:''}
         <div class="sub" style="margin-top:10px">☀️ 출근 루틴 · 🔁 고정업무는 5단계에서 이 자리에 함께 표시됩니다.</div>
       </section>
     </div>`;
@@ -603,7 +670,13 @@ function renderCalendar(){
   const focusEl = document.querySelector('.add-in, .edit-in, .cedit-in');
   if(focusEl){ focusEl.focus(); if(!focusEl.classList.contains('add-in')) focusEl.select(); }
   else if(caddFocus) cadd.focus();
+  if(memoFocus){
+    const m = main.querySelector(`.memo-in[data-id="${memoFocus.id}"]`);
+    if(m){ m.focus(); m.setSelectionRange(memoFocus.pos, memoFocus.pos); }
+  }
+  main.querySelectorAll('.memo-in').forEach(autoGrow);
 }
+function autoGrow(t){ t.style.height='auto'; t.style.height=Math.max(64, t.scrollHeight+2)+'px'; }
 
 function renderPlaceholder(){
   const info = {
@@ -669,6 +742,26 @@ main.addEventListener('click', e=>{
   if(id==='next') return goMonth(view.year, view.month+1);
   if(id==='goToday'){ const t=new Date(); view.selected=todayStr(); return goMonth(t.getFullYear(), t.getMonth()); }
 
+  // 하단 오른쪽: 할 일 상세
+  if(e.target.dataset.tact==='carryAll'){
+    const list = (state.todos[view.selected]||[]).filter(t=>!t.done);
+    const to = nextWorkday(view.selected);
+    list.forEach(t=>Todos.move(t, to));
+    toast(`못 끝낸 ${list.length}개를 ${short(to)}로 넘겼어요`);
+    return render();
+  }
+  const ditem = e.target.closest('[data-tid]');
+  if(ditem){
+    const t = findTodo(view.selected, ditem.dataset.tid); if(!t) return;
+    const a = e.target.dataset.tact;
+    if(a==='toggle'){ Todos.update(t, {done:!t.done}); render(); }
+    else if(a==='emoji') openPop(e.target, view.selected, t.id);
+    else if(a==='open'){ view.expanded = view.expanded===t.id ? null : t.id; render(); }
+    else if(a==='carry'){ const to = nextWorkday(t.date); Todos.move(t, to); toast(`'${t.text}' → ${short(to)}로 넘겼어요`); render(); }
+    else if(a==='del'){ Todos.remove(t); render(); }
+    return;
+  }
+
   // 하단 체크리스트
   const citem = e.target.closest('[data-cid]');
   if(citem){
@@ -691,7 +784,10 @@ main.addEventListener('click', e=>{
     if(act==='toggle'){ Todos.update(t, {done:!t.done}); return render(); }
     if(act==='del'){ Todos.remove(t); return render(); }
     if(act==='emoji'){ openPop(e.target, date, t.id); return; }
-    if(act==='edit') { if(view.selected!==date){ view.selected=date; render(); } return; }
+    if(act==='edit'){                       // 클릭 → 아래 상세에서 메모 열기
+      if(view.selected!==date || view.expanded!==t.id){ view.selected=date; view.expanded=t.id; render(); }
+      return;
+    }
   }
   if(act==='add'){ view.adding=date; view.selected=date; view.editing=null; return render(); }
   if(e.target.tagName==='INPUT') return;
@@ -746,8 +842,72 @@ main.addEventListener('focusout', e=>{
     if(el.classList.contains('add-in')){ view.adding=null; render(); }
     else if(el.classList.contains('edit-in')) commitEdit(el);
     else if(el.classList.contains('cedit-in')) commitCEdit(el);
+    else if(el.classList.contains('memo-in')){ flushMemo(); if(document.activeElement===document.body) render(); }
   },120);
 });
+// 메모: 입력 멈추고 0.7초 뒤 자동 저장
+let memoTimer = null, memoItem = null;
+function flushMemo(){
+  if(!memoItem) return;
+  clearTimeout(memoTimer);
+  const t = memoItem; memoItem = null;
+  sync(sb.from('todos').update({memo:t.memo}).eq('id', t.id));
+}
+main.addEventListener('input', e=>{
+  if(!e.target.classList.contains('memo-in')) return;
+  const t = findTodo(view.selected, e.target.dataset.id); if(!t) return;
+  if(memoItem && memoItem!==t) flushMemo();
+  t.memo = e.target.value; memoItem = t;
+  autoGrow(e.target);
+  clearTimeout(memoTimer); memoTimer = setTimeout(flushMemo, 700);
+});
+main.addEventListener('change', e=>{
+  if(!e.target.classList.contains('move-date') || !e.target.value) return;
+  const t = findTodo(view.selected, e.target.dataset.id); if(!t || t.date===e.target.value) return;
+  flushMemo();
+  Todos.move(t, e.target.value);
+  toast(`'${t.text}' → ${short(t.date)}로 옮겼어요`);
+  render();
+});
+
+// 드래그 앤 드롭: 끌어서 이동, Ctrl(⌘/Alt)을 누른 채 놓으면 복사
+let drag = null;
+const isCopy = e => e.ctrlKey || e.metaKey || e.altKey;
+main.addEventListener('dragstart', e=>{
+  const li = e.target.closest && e.target.closest('.todo[data-id]');
+  if(!li) return;
+  drag = { date:li.closest('.cell').dataset.date, id:li.dataset.id };
+  e.dataTransfer.effectAllowed = 'copyMove';
+  e.dataTransfer.setData('text/plain', li.querySelector('.txt').textContent);
+  li.classList.add('dragging');
+  pop.hidden = true;
+});
+main.addEventListener('dragover', e=>{
+  if(!drag) return;
+  const cell = e.target.closest('.cell'); if(!cell) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = isCopy(e) ? 'copy' : 'move';
+  if(!cell.classList.contains('dragover')){
+    main.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));
+    cell.classList.add('dragover');
+  }
+});
+main.addEventListener('drop', e=>{
+  if(!drag) return;
+  const cell = e.target.closest('.cell'); if(!cell) return;
+  e.preventDefault();
+  const to = cell.dataset.date, t = findTodo(drag.date, drag.id), copy = isCopy(e);
+  drag = null;
+  if(t && copy) Todos.add(to, t.text, {emoji:t.emoji||'', memo:t.memo||''});
+  else if(t && to!==t.date) Todos.move(t, to);
+  if(t){ view.selected = to; if(copy) toast(`'${t.text}'을(를) ${short(to)}에 복사했어요`); }
+  render();
+});
+main.addEventListener('dragend', ()=>{
+  drag = null;
+  main.querySelectorAll('.dragover,.dragging').forEach(x=>x.classList.remove('dragover','dragging'));
+});
+
 function commitEdit(el){
   const t = findTodo(el.dataset.date, el.dataset.id); const v = el.value.trim();
   view.editing = null;
