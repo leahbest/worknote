@@ -120,17 +120,6 @@ create table if not exists public.events (
 );
 create index if not exists events_user_range_idx on public.events (user_id, start_date, end_date);
 
--- ---------- 업무일지 (날짜별 1개) ----------
-create table if not exists public.worklogs (
-  id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  date        date not null,
-  input       text not null default '',              -- 간단히 적은 메모
-  output      text not null default '',              -- 완성된 업무일지
-  updated_at  timestamptz not null default now(),
-  unique (user_id, date)
-);
-
 -- ---------- 보안: 로그인한 본인 데이터만 읽고 쓸 수 있음 (RLS) ----------
 alter table public.todos        enable row level security;
 alter table public.checklists   enable row level security;
@@ -141,7 +130,6 @@ alter table public.recurring      enable row level security;
 alter table public.recurring_logs enable row level security;
 alter table public.pages          enable row level security;
 alter table public.events         enable row level security;
-alter table public.worklogs       enable row level security;
 
 drop policy if exists "own todos"        on public.todos;
 drop policy if exists "own checklists"   on public.checklists;
@@ -152,7 +140,6 @@ drop policy if exists "own recurring"      on public.recurring;
 drop policy if exists "own recurring_logs" on public.recurring_logs;
 drop policy if exists "own pages"          on public.pages;
 drop policy if exists "own events"         on public.events;
-drop policy if exists "own worklogs"       on public.worklogs;
 
 create policy "own todos" on public.todos for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
@@ -172,15 +159,13 @@ create policy "own pages" on public.pages for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "own events" on public.events for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
-create policy "own worklogs" on public.worklogs for all to authenticated
-  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
 -- 로그인 사용자만 API 로 접근 (비로그인 anon 은 접근 불가)
 revoke all on public.todos, public.checklists, public.sections, public.routines, public.routine_logs,
-  public.recurring, public.recurring_logs, public.pages, public.events, public.worklogs from anon;
+  public.recurring, public.recurring_logs, public.pages, public.events from anon;
 grant select, insert, update, delete
   on public.todos, public.checklists, public.sections, public.routines, public.routine_logs,
-     public.recurring, public.recurring_logs, public.pages, public.events, public.worklogs
+     public.recurring, public.recurring_logs, public.pages, public.events
   to authenticated;
 
 -- =========================================================

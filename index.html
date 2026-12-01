@@ -375,21 +375,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .cell.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%,40%{box-shadow:inset 0 0 0 3px #ffcf33}100%{box-shadow:inset 0 0 0 0 transparent}}
 
-/* ---------- 업무일지 작성기 ---------- */
-.wl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.wl-grid textarea{width:100%;font:inherit;font-size:14px;line-height:1.65;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;outline:none;resize:vertical}
-.wl-grid textarea:focus{border-color:var(--accent)}
-#wl-input{min-height:220px}
-#wl-output{min-height:420px;font-size:13.5px}
-.wl-opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
-.wl-opts .lab{font-size:12.5px;color:var(--muted)}
-.wl-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.wl-status{font-size:12.5px;color:var(--muted);min-height:18px;margin-top:8px}
-.wl-status.err{color:var(--sun)}
-.wl-hist{display:flex;flex-wrap:wrap;gap:6px}
-.wl-hist button{font-size:12.5px;border:1px solid var(--line);border-radius:14px;padding:3px 10px}
-.wl-hist button:hover,.wl-hist button.on{border-color:var(--accent);color:var(--accent)}
-.wl-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+/* 불러오는 중 표시 */
 .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
@@ -514,7 +500,7 @@ const displayId = u => { const e = (u && u.email) || ''; return e.endsWith('@'+I
 
 // ---------- 상태 ----------
 let sb = null, user = null;
-const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{}, worklogs:[] };
+const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{} };
 //   todos  : { 'YYYY-MM-DD': [할 일] }      (보고 있는 달만 불러옴)
 //   checks : [체크리스트 항목]              (전부 불러옴)
 //   rlogs  : { 'YYYY-MM-DD': { routineId: logId } }  (최근 14일)
@@ -527,8 +513,7 @@ const view = {
   page:'calendar', sectionId:null,
   year:now.getFullYear(), month:now.getMonth(),
   selected:todayStr(), adding:null, editing:null, expanded:null,
-  checkTab:'open', bcDate:todayStr(), recForm:null, pageId:null,
-  wlDate:todayStr(), wlStyle:'list', wlLength:'long'
+  checkTab:'open', bcDate:todayStr(), recForm:null, pageId:null
 };
 let theme = lsGet(THEME_KEY) || 'auto';
 applyTheme();
@@ -667,7 +652,7 @@ async function signUp(id, pw){
 
 async function startApp(session, fromLogin){
   user = session.user;
-  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{}, worklogs:[] });
+  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{} });
   const t = new Date();
   Object.assign(view, { page:'calendar', sectionId:null, year:t.getFullYear(), month:t.getMonth(),
                         selected:todayStr(), adding:null, editing:null, expanded:null, recForm:null, pageId:null });
@@ -681,7 +666,7 @@ async function startApp(session, fromLogin){
 /* =================== 데이터 불러오기 =================== */
 async function reloadAll(){
   loaded.clear();
-  await Promise.all([ loadSections(), loadChecks(), loadRoutines(), loadRecurring(), loadPages(), loadWorklogs(), ensureMonth(view.year, view.month, true) ]);
+  await Promise.all([ loadSections(), loadChecks(), loadRoutines(), loadRecurring(), loadPages(), ensureMonth(view.year, view.month, true) ]);
   render();
 }
 async function loadSections(){
@@ -710,11 +695,6 @@ async function loadRecurring(){
     .select('id,text,emoji,rule,weekdays,month_day,holiday,start_date,active,position,created_at').order('position').order('created_at');
   if(error) return reportError(error);
   state.recurring = data;
-}
-async function loadWorklogs(){
-  const { data, error } = await sb.from('worklogs').select('id,date,input,output,updated_at').order('date', { ascending:false });
-  if(error) return reportError(error);
-  state.worklogs = data;
 }
 async function loadPages(){
   const { data, error } = await sb.from('pages')
@@ -973,7 +953,6 @@ function render(){
   else if(view.page==='checks') renderCheckBoard();
   else if(view.page==='fixed') renderRecurringBoard();
   else if(view.page==='section') renderSectionPage();
-  else if(view.page==='worklog') renderWorklog();
   else { view.page = 'calendar'; renderCalendar(); }
   if(keep){ const el = document.getElementById(keep.id); if(el && !document.querySelector('.add-in, .edit-in')){ el.value = keep.v; el.focus(); } }
   const focusEl = main.querySelector('.add-in, .edit-in');
@@ -1001,7 +980,6 @@ function renderSide(){
       ${navBtn('routine','☀️','아침 루틴', cnt(rLeft))}
       ${navBtn('checks','✅','체크리스트', cnt(cLeft))}
       ${navBtn('fixed','🔁','고정업무', cnt(fLeft))}
-      ${navBtn('worklog','📝','업무일지')}
     </div>
     <div class="nav-group">
       <div class="nav-title">내 섹션 <button id="addSec" title="섹션 추가">＋</button></div>
@@ -1681,7 +1659,7 @@ function hl(text, q){
 }
 function openSearch(){
   sModal.innerHTML = `<div class="modal-card scard" role="dialog" aria-label="검색">
-      <div class="sbox">🔍<input type="text" id="sq" placeholder="할 일, 일정, 메모, 체크리스트, 업무일지 검색…" autocomplete="off"><button class="x" data-sact="close" style="font-size:20px;color:var(--muted)">×</button></div>
+      <div class="sbox">🔍<input type="text" id="sq" placeholder="할 일, 일정, 메모, 체크리스트 검색…" autocomplete="off"><button class="x" data-sact="close" style="font-size:20px;color:var(--muted)">×</button></div>
       <div class="sres" id="sres"><div class="sempty">검색어를 입력하세요. ↑↓로 고르고 Enter로 열어요.</div></div></div>`;
   sModal.hidden = false; sResults = []; sIndex = 0;
   document.getElementById('sq').focus();
@@ -1695,13 +1673,12 @@ async function runSearch(raw){
   res.innerHTML = '<div class="sempty"><span class="spin"></span>찾는 중…</div>';
   // 서버 검색 (보고 있지 않은 달의 할 일·일정까지 모두)
   const pat = `%${like}%`;
-  const [t, ev, wl] = like ? await Promise.all([
+  const [t, ev] = like ? await Promise.all([
     sb.from('todos').select(TODO_COLS).or(`text.ilike.${pat},memo.ilike.${pat}`).order('date', { ascending:false }).limit(50),
-    sb.from('events').select('id,title,start_date,end_date,time,color,highlight,memo,created_at').or(`title.ilike.${pat},memo.ilike.${pat}`).order('start_date', { ascending:false }).limit(30),
-    sb.from('worklogs').select('id,date,input,output,updated_at').or(`input.ilike.${pat},output.ilike.${pat}`).order('date', { ascending:false }).limit(20)
-  ]) : [{data:[]},{data:[]},{data:[]}];
+    sb.from('events').select('id,title,start_date,end_date,time,color,highlight,memo,created_at').or(`title.ilike.${pat},memo.ilike.${pat}`).order('start_date', { ascending:false }).limit(30)
+  ]) : [{data:[]},{data:[]}];
   if(seq !== sSeq) return;                                  // 더 최근 검색이 있으면 버림
-  const err = [t, ev, wl].find(r=>r.error); if(err) reportError(err.error);
+  const err = [t, ev].find(r=>r.error); if(err) reportError(err.error);
   const R = [];
   (ev.data || []).forEach(x=>R.push({ g:'📅 일정', k:'event', id:x.id, obj:x, icon:'📅', title:x.title, sub:x.memo ? snippet(x.memo, q) : '', date:evRange(x) }));
   (t.data || []).forEach(x=>R.push({ g:'☑️ 할 일', k:'todo', id:x.id, date:x.date, icon:x.done ? '✅' : (x.emoji || '▫️'), title:x.text, sub:has(x.memo) ? snippet(x.memo, q) : '', dlabel:short(x.date) }));
@@ -1714,7 +1691,6 @@ async function runSearch(raw){
       title:pg.title || '제목 없음', sub:(sec ? sec.name + ' · ' : '') + (has(body) ? snippet(body, q) : ''), dlabel:timeLabel(pg.updated_at) });
   });
   state.sections.filter(s=>has(s.name)).forEach(s=>R.push({ g:'📁 섹션', k:'section', id:s.id, icon:s.emoji, title:s.name }));
-  (wl.data || []).forEach(x=>R.push({ g:'📝 업무일지', k:'worklog', id:x.id, date:x.date, icon:'📝', title:`${short(x.date)} 업무일지`, sub:snippet(has(x.input) ? x.input : x.output, q) }));
   sResults = R; sIndex = 0;
   if(!R.length){ res.innerHTML = `<div class="sempty">'${esc(q)}'에 대한 결과가 없어요.</div>`; return; }
   let html = '', last = '';
@@ -1742,7 +1718,6 @@ async function openResult(r){
   else if(r.k==='fixed'){ view.page = 'fixed'; render(); }
   else if(r.k==='page'){ view.page = 'section'; view.sectionId = r.sid; view.pageId = r.id; render(); }
   else if(r.k==='section'){ view.page = 'section'; view.sectionId = r.id; view.pageId = null; render(); }
-  else if(r.k==='worklog'){ view.page = 'worklog'; view.wlDate = r.date; view.wlDraft = null; render(); }
 }
 sModal.addEventListener('input', e=>{ if(e.target.id==='sq'){ clearTimeout(sTimer); const v = e.target.value; sTimer = setTimeout(()=>runSearch(v), 250); } });
 sModal.addEventListener('click', e=>{
@@ -1766,180 +1741,6 @@ document.addEventListener('keydown', e=>{
     e.preventDefault(); sModal.hidden ? openSearch() : closeSearch();
   }
 });
-
-/* =================== 📝 업무일지 작성기 =================== */
-const WL_RULES = [
-  [/회의|미팅|면담|협의|논의|워크숍/, ['회의 안건 사전 검토 및 관련 자료 준비','주요 논의 사항 정리 및 의견 공유','결정 사항 및 후속 조치(Action Item) 정리']],
-  [/보고/, ['보고 내용 구성 및 관련 데이터 취합','보고 자료 작성 및 내용 검토','보고 후 피드백 사항 정리 및 반영']],
-  [/작성|기안|문서|초안|품의|계획서|제안서/, ['문서 구성안 수립 및 필요 자료 수집','초안 작성 및 내용·형식 검토','최종본 정리 및 관련자 공유']],
-  [/검토|확인|점검|체크|모니터링|분석/, ['관련 자료 및 세부 항목 검토','이상 여부 및 누락 사항 확인','검토 결과 정리 및 후속 조치 사항 도출']],
-  [/메일|이메일|회신|연락|전화|통화|문의|응대|요청/, ['요청·문의 사항 내용 파악','관련 내용 확인 후 회신','진행 상황 공유 및 후속 일정 조율']],
-  [/정산|결제|비용|청구|견적|예산|구매|발주|계약|세금|송장/, ['관련 증빙 및 금액 내역 확인','항목별 대조 및 처리','처리 결과 정리 및 기록']],
-  [/정리|취합|자료|데이터|엑셀|집계|통계|리스트/, ['관련 자료 수집 및 취합','항목별 분류 및 정리','정리 결과 공유 및 보관']],
-  [/교육|학습|세미나|강의|연수/, ['교육 내용 수강 및 핵심 내용 정리','업무 적용 방안 검토']],
-  [/일정|스케줄|예약|출장/, ['관련 일정 확인 및 조율','일정 확정 및 관계자 공유']],
-  [/개발|수정|코드|배포|테스트|오류|버그|개선|기능/, ['요구 사항 및 현상 분석','작업 진행 및 테스트','결과 확인 및 반영']],
-  [/디자인|시안|기획|아이디어/, ['요구 사항 및 참고 자료 검토','시안·기획안 구상 및 작성','관련자 의견 수렴 및 보완']],
-  [/고객|거래처|업체|협력사|파트너/, ['요청 사항 및 현황 파악','관련 내용 협의 및 대응','협의 결과 정리 및 공유']]
-];
-const WL_DEFAULT = ['업무 내용 확인 및 진행','진행 결과 확인 및 정리'];
-function wlLines(text){
-  return text.split('\n').map(l=>l.replace(/^\s*([-*•·▪■□☐☑✓✔️✅]|\d+[.)])\s*/,'').replace(/\s*\((진행 중|완료)\)\s*$/,m=>m).trim()).filter(Boolean);
-}
-function makeWorklogBasic(notes, date, style, length, tomorrow){
-  const items = wlLines(notes);
-  const det = item => {
-    let d = []; for(const [re, arr] of WL_RULES) if(re.test(item)){ d = arr; break; }
-    if(!d.length) d = WL_DEFAULT;
-    if(length==='normal') d = d.slice(0, 2);
-    if(length==='xlong') d = [...d, '관련 담당자와 진행 상황 공유'];
-    return d;
-  };
-  const out = [`[업무일지] ${longDate(date)}`, '', '■ 금일 업무 내용'];
-  items.forEach((it, i)=>{
-    const d = det(it);
-    if(style==='prose') out.push(`${i+1}. ${it}`, `   ${it} 업무를 수행하였음. ${d.map(x=>x+'하였음.').join(' ')}`);
-    else { out.push(`${i+1}. ${it}`); d.forEach(x=>out.push(`   - ${x}`)); }
-  });
-  if(tomorrow){ out.push('', '■ 익일 예정 업무'); wlLines(tomorrow).forEach(x=>out.push(`- ${x}`)); }
-  out.push('', '■ 특이 사항', '- 특이 사항 없음');
-  return out.join('\n');
-}
-async function wlDayItems(d){
-  const [t, rl, ro] = await Promise.all([
-    sb.from('todos').select('text,done').eq('date', d).order('created_at'),
-    sb.from('recurring_logs').select('recurring_id').eq('date', d),
-    sb.from('routine_logs').select('routine_id').eq('date', d)
-  ]);
-  const lines = [];
-  eventsOn(d).forEach(x=>lines.push(`${x.title}${x.time ? ' ('+x.time+')' : ''}`));
-  (rl.data || []).forEach(x=>{ const r = state.recurring.find(y=>y.id===x.recurring_id); if(r) lines.push(r.text); });
-  (t.data || []).forEach(x=>lines.push(x.done ? x.text : `${x.text} (진행 중)`));
-  state.checks.filter(c=>c.done && c.done_at && ymd(new Date(c.done_at))===d).forEach(c=>lines.push(c.text));
-  (ro.data || []).forEach(x=>{ const r = state.routines.find(y=>y.id===x.routine_id); if(r) lines.push(r.text); });
-  return [...new Set(lines)];
-}
-async function wlTomorrow(d){
-  const n = nextWorkday(d);
-  const { data } = await sb.from('todos').select('text').eq('date', n).eq('done', false);
-  return [...recFor(n).map(r=>r.text), ...(data || []).map(x=>x.text)].join('\n');
-}
-const Worklogs = {
-  save(date, input, output){
-    const now = new Date().toISOString();
-    let w = state.worklogs.find(x=>x.date===date);
-    if(w){ Object.assign(w, { input, output, updated_at:now }); sync(sb.from('worklogs').update({ input, output, updated_at:now }).eq('id', w.id)); }
-    else { w = { id:newId(), date, input, output, updated_at:now }; state.worklogs.unshift(w); sync(sb.from('worklogs').insert({ id:w.id, date, input, output })); }
-    state.worklogs.sort((a,b)=>b.date.localeCompare(a.date));
-    return w;
-  }
-};
-function wlDraft(){
-  const d = view.wlDate, saved = state.worklogs.find(x=>x.date===d);
-  if(!view.wlDraft || view.wlDraft.date!==d) view.wlDraft = { date:d, input:saved ? saved.input : '', output:saved ? saved.output : '' };
-  return view.wlDraft;
-}
-function setWlStatus(t, err){ const el = document.getElementById('wl-status'); if(el){ el.className = 'wl-status' + (err ? ' err' : ''); el.innerHTML = t; } }
-function renderWorklog(){
-  const d = view.wlDate, dr = wlDraft(), saved = state.worklogs.find(x=>x.date===d);
-  const seg = (attr, cur, opts) => `<div class="seg">${opts.map(([k,l])=>`<button class="${cur===k?'on':''}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
-  main.innerHTML = `
-    <div class="board" style="max-width:1240px">
-      <div class="toolbar"><h1 style="text-align:left;margin:0">📝 업무일지</h1></div>
-      <div class="page-sub">오늘 한 일을 짧게 적으면, 회사에 낼 수 있는 업무일지로 자세히 풀어 써 줘요. 완성본은 고쳐 쓰고 복사해서 붙여 넣으면 돼요.</div>
-      <section class="card" style="margin-bottom:16px">
-        <div class="f-row"><span class="f-lab">날짜</span><input type="date" id="wl-date" value="${d}">
-          <span class="muted">${longDate(d)}${saved ? ' · 저장된 업무일지 있음' : ''}</span></div>
-        ${state.worklogs.length ? `<div class="f-row" style="margin-top:10px"><span class="f-lab">지난 업무일지</span><div class="wl-hist">
-          ${state.worklogs.slice(0, 12).map(w=>`<button class="${w.date===d?'on':''}" data-wld="${w.date}">${short(w.date)}</button>`).join('')}</div></div>` : ''}
-      </section>
-      <div class="wl-grid">
-        <section class="card">
-          <div class="card-head"><h2>✍️ 오늘 한 일 <span class="muted">간단히</span></h2>
-            <button class="link" id="wl-import" title="달력의 할 일·고정업무·일정·체크리스트·루틴에서 가져오기">📥 이 날 한 일 불러오기</button></div>
-          <textarea id="wl-input" placeholder="한 줄에 하나씩 짧게 적어 주세요.&#10;예)&#10;견적서 검토&#10;A사 미팅&#10;주간보고 작성">${esc(dr.input)}</textarea>
-          <div class="wl-opts">
-            <span class="lab">형식</span>${seg('data-wls', view.wlStyle, [['list','개조식'],['prose','서술형']])}
-            <span class="lab">분량</span>${seg('data-wll', view.wlLength, [['normal','보통'],['long','자세히'],['xlong','아주 자세히']])}
-          </div>
-          <div class="wl-btns">
-            <button class="btn primary" id="wl-ai">✨ AI로 자세히 쓰기</button>
-            <button class="btn" id="wl-basic">⚡ 바로 변환 (AI 없이)</button>
-          </div>
-          <div class="wl-status" id="wl-status"></div>
-          <div class="wl-note">· <b>AI로 자세히 쓰기</b>는 적어 주신 업무를 목적·진행 과정·결과로 나누어 길고 전문적으로 풀어 써요. 하지 않은 업무나 숫자·이름은 지어내지 않아요 (나중에 확인될 때 곤란해지지 않도록).<br>
-            · <b>바로 변환</b>은 AI 없이 정해진 문장 틀로 즉시 만들어요. 설정이 필요 없어요.<br>
-            · 다음 근무일 할 일·고정업무가 있으면 "익일 예정 업무"에 자동으로 넣어요.</div>
-        </section>
-        <section class="card">
-          <div class="card-head"><h2>📄 완성된 업무일지</h2><span class="muted" id="wl-saved">${saved ? '저장됨 · ' + timeLabel(saved.updated_at) : ''}</span></div>
-          <textarea id="wl-output" placeholder="왼쪽에서 변환하면 여기에 업무일지가 나와요. 자유롭게 고쳐 쓸 수 있어요.">${esc(dr.output)}</textarea>
-          <div class="wl-btns">
-            <button class="btn primary" id="wl-copy">📋 복사하기</button>
-            <button class="btn" id="wl-save">💾 저장</button>
-          </div>
-        </section>
-      </div>
-    </div>`;
-}
-let wlBusy = false;
-async function onWorklogClick(e){
-  const el = e.target, dr = wlDraft();
-  const b = el.closest('button'); if(!b) return;
-  if(b.dataset.wls){ view.wlStyle = b.dataset.wls; return render(); }
-  if(b.dataset.wll){ view.wlLength = b.dataset.wll; return render(); }
-  if(b.dataset.wld){ view.wlDate = b.dataset.wld; view.wlDraft = null; return render(); }
-  if(b.id==='wl-import'){
-    setWlStatus('<span class="spin"></span>불러오는 중…');
-    const lines = await wlDayItems(view.wlDate);
-    const cur = wlLines(dr.input), add = lines.filter(l=>!cur.includes(l));
-    if(!lines.length) return setWlStatus('이 날 달력에 기록된 할 일·일정이 없어요. 직접 적어 주세요.');
-    dr.input = [dr.input.trim(), ...add].filter(Boolean).join('\n');
-    document.getElementById('wl-input').value = dr.input;
-    return setWlStatus(add.length ? `${add.length}개 항목을 불러왔어요. 필요 없는 줄은 지우고, 빠진 일은 더 적어 주세요.` : '이미 모두 들어 있어요.');
-  }
-  if(b.id==='wl-basic' || b.id==='wl-ai'){
-    if(wlBusy) return;
-    const notes = dr.input.trim();
-    if(!notes){ setWlStatus('오늘 한 일을 한 줄 이상 적어 주세요.', true); return document.getElementById('wl-input').focus(); }
-    const tomorrow = await wlTomorrow(view.wlDate);
-    if(b.id==='wl-basic'){
-      dr.output = makeWorklogBasic(notes, view.wlDate, view.wlStyle, view.wlLength, tomorrow);
-      document.getElementById('wl-output').value = dr.output;
-      return setWlStatus('변환했어요. 오른쪽에서 고친 뒤 복사하거나 저장하세요.');
-    }
-    wlBusy = true; b.disabled = true;
-    setWlStatus('<span class="spin"></span>AI가 업무일지를 쓰는 중… (10~40초)');
-    let msg = null;
-    try{
-      const { data, error } = await sb.functions.invoke('worklog', { body:{ notes, date:longDate(view.wlDate), style:view.wlStyle, length:view.wlLength, tomorrow } });
-      if(error){
-        let body = null; try{ body = await error.context.json(); }catch(_){}
-        const status = error.context && error.context.status;
-        msg = (body && body.error) || (status===404 || /Failed to send|fetch/i.test(error.message)
-          ? 'AI 기능이 아직 설정되지 않았어요. README의 "AI 업무일지 설정"을 따라 해 주세요. 그동안은 ⚡ 바로 변환을 쓸 수 있어요.'
-          : error.message);
-      } else {
-        dr.output = data.text;
-        if(view.page==='worklog') document.getElementById('wl-output').value = dr.output;
-        setWlStatus(data.truncated ? '작성했어요. 다만 너무 길어서 끝부분이 잘렸을 수 있어요.' : '작성했어요 ✨ 내용을 확인하고 고친 뒤 복사하거나 저장하세요.');
-      }
-    }catch(err){ msg = '서버에 연결하지 못했어요: ' + (err.message || err); }
-    wlBusy = false; b.disabled = false;
-    if(msg) setWlStatus(esc(msg), true);
-    return;
-  }
-  if(b.id==='wl-copy'){
-    const ta = document.getElementById('wl-output'); if(!ta.value.trim()) return setWlStatus('복사할 내용이 없어요.', true);
-    try{ await navigator.clipboard.writeText(ta.value); }catch(_){ ta.select(); document.execCommand('copy'); }
-    return toast('업무일지를 복사했어요 📋 원하는 곳에 붙여 넣으세요');
-  }
-  if(b.id==='wl-save'){
-    const w = Worklogs.save(view.wlDate, dr.input, dr.output);
-    const s = document.getElementById('wl-saved'); if(s) s.textContent = '저장됨 · ' + timeLabel(w.updated_at);
-    return toast('업무일지를 저장했어요');
-  }
-}
 
 /* =================== 오늘 브리핑 팝업 =================== */
 let briefOverdue = [], briefLoading = false;
@@ -2098,7 +1899,6 @@ main.addEventListener('click', e=>{
   if(nav){ view.page = nav.dataset.nav; view.editing = null; return render(); }
   if(view.page==='fixed') return onRecurringClick(e);
   if(view.page==='section') return onSectionClick(e);
-  if(view.page==='worklog') return onWorklogClick(e);
   if(e.target.dataset.tact==='rtoggle' || e.target.dataset.act==='rtoggle'){
     const r = state.recurring.find(x=>x.id===e.target.closest('[data-recid]').dataset.recid);
     const date = e.target.dataset.act ? e.target.closest('.cell').dataset.date : view.selected;
@@ -2304,8 +2104,6 @@ function flushMemo(){
 }
 main.addEventListener('input', e=>{
   if(e.target.id==='rf-text' && view.recForm){ view.recForm.text = e.target.value; return; }
-  if(e.target.id==='wl-input'){ wlDraft().input = e.target.value; return; }
-  if(e.target.id==='wl-output'){ wlDraft().output = e.target.value; return; }
   if(e.target.id==='ptitle'){
     const pg = state.pages.find(p=>p.id===view.pageId); if(!pg) return;
     pg.title = e.target.value;
@@ -2323,7 +2121,6 @@ main.addEventListener('input', e=>{
 });
 main.addEventListener('change', e=>{
   if(e.target.id==='bcdate'){ view.bcDate = e.target.value || todayStr(); return; }
-  if(e.target.id==='wl-date'){ view.wlDate = e.target.value || todayStr(); view.wlDraft = null; return render(); }
   const f = view.recForm;
   if(f && e.target.id==='rf-mday'){ f.month_day = +e.target.value; return render(); }
   if(f && e.target.id==='rf-hol'){ f.holiday = e.target.value; return render(); }
