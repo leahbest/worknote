@@ -352,6 +352,62 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .evcard .m-foot{justify-content:space-between;gap:8px}
 .evcard .m-foot .r{display:flex;gap:8px}
 .btn.danger{color:var(--sun);border-color:color-mix(in srgb,var(--sun) 40%,transparent)}
+
+/* ---------- 검색 ---------- */
+.search-btn{display:flex;align-items:center;gap:8px;margin:0 12px 6px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:13px;width:calc(100% - 24px)}
+.search-btn:hover{border-color:var(--line-strong);color:var(--text)}
+.search-btn kbd{margin-left:auto;font:11px/1 inherit;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--bg)}
+.smodal{z-index:46;align-items:start;padding-top:9vh}
+.scard{width:min(680px,100%);padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:78vh}
+.sbox{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sbox input{border:0!important;font-size:17px!important;padding:2px 0!important;background:transparent!important}
+.sres{overflow-y:auto;padding:6px 8px 12px}
+.sgroup{font-size:12px;color:var(--muted);margin:10px 10px 4px;font-weight:500}
+.sitem{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sitem:hover,.sitem.on{background:var(--accent-soft)}
+.sitem .si{width:22px;text-align:center;flex:none}
+.sitem .sm{flex:1;min-width:0}
+.sitem .st{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sitem .ss{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.sitem .sd{font-size:11.5px;color:var(--muted);flex:none;white-space:nowrap}
+.sitem mark{background:#ffe066;color:#1d1d1f;border-radius:2px;padding:0 1px}
+.sempty{padding:26px;text-align:center;color:var(--muted);font-size:13.5px}
+.cell.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,40%{box-shadow:inset 0 0 0 3px #ffcf33}100%{box-shadow:inset 0 0 0 0 transparent}}
+
+/* ---------- 업무일지 작성기 ---------- */
+.wl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.wl-grid textarea{width:100%;font:inherit;font-size:14px;line-height:1.65;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;outline:none;resize:vertical}
+.wl-grid textarea:focus{border-color:var(--accent)}
+#wl-input{min-height:220px}
+#wl-output{min-height:420px;font-size:13.5px}
+.wl-opts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.wl-opts .lab{font-size:12.5px;color:var(--muted)}
+.wl-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.wl-status{font-size:12.5px;color:var(--muted);min-height:18px;margin-top:8px}
+.wl-status.err{color:var(--sun)}
+.wl-hist{display:flex;flex-wrap:wrap;gap:6px}
+.wl-hist button{font-size:12.5px;border:1px solid var(--line);border-radius:14px;padding:3px 10px}
+.wl-hist button:hover,.wl-hist button.on{border-color:var(--accent);color:var(--accent)}
+.wl-note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- 그림 그리기 블록 ---------- */
+.draw{border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;margin:6px 0;background:var(--panel)}
+.draw-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--bg);font-size:12.5px}
+.draw-bar button{padding:3px 7px;border-radius:5px;color:var(--text)}
+.draw-bar button:hover{background:var(--hover)}
+.draw-bar .dc{width:20px;height:20px;padding:0;border-radius:50%;background:var(--c);border:2px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.draw-bar .dc.on{border-color:var(--panel);box-shadow:0 0 0 2px var(--c)}
+.draw-bar .ds{width:26px;height:24px;display:grid;place-items:center}
+.draw-bar .ds i{display:block;border-radius:50%;background:var(--text)}
+.draw-bar .on:not(.dc){background:var(--accent-soft);color:var(--accent)}
+.draw-bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+.draw-canvas{display:block;width:100%;background:#fff;touch-action:none;cursor:crosshair}
+.editor .image-tool__image-picture{max-width:100%}
+.editor .cdx-attaches{background:var(--bg);border-color:var(--line)}
+.editor .cdx-attaches__title{color:var(--text)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <!-- 메모 블록 편집기 (Editor.js) -->
@@ -361,6 +417,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/table@2.4.6/dist/table.umd.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2/dist/delimiter.umd.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/marker@1.4.0/dist/marker.umd.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.10.3/dist/image.umd.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@editorjs/attaches@1.3.2/dist/attaches.umd.js"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gate-card"><div class="gate-logo">📒 업무노트</div><div class="loading">불러오는 중…</div></div></div>
@@ -370,6 +428,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 </div>
 <div class="modal" id="modal" hidden></div>
 <div class="modal evmodal" id="evmodal" hidden></div>
+<div class="modal smodal" id="smodal" hidden></div>
 <div class="pop" id="pop" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -455,7 +514,7 @@ const displayId = u => { const e = (u && u.email) || ''; return e.endsWith('@'+I
 
 // ---------- 상태 ----------
 let sb = null, user = null;
-const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{} };
+const state = { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{}, worklogs:[] };
 //   todos  : { 'YYYY-MM-DD': [할 일] }      (보고 있는 달만 불러옴)
 //   checks : [체크리스트 항목]              (전부 불러옴)
 //   rlogs  : { 'YYYY-MM-DD': { routineId: logId } }  (최근 14일)
@@ -468,7 +527,8 @@ const view = {
   page:'calendar', sectionId:null,
   year:now.getFullYear(), month:now.getMonth(),
   selected:todayStr(), adding:null, editing:null, expanded:null,
-  checkTab:'open', bcDate:todayStr(), recForm:null, pageId:null
+  checkTab:'open', bcDate:todayStr(), recForm:null, pageId:null,
+  wlDate:todayStr(), wlStyle:'list', wlLength:'long'
 };
 let theme = lsGet(THEME_KEY) || 'auto';
 applyTheme();
@@ -607,7 +667,7 @@ async function signUp(id, pw){
 
 async function startApp(session, fromLogin){
   user = session.user;
-  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{} });
+  Object.assign(state, { todos:{}, checks:[], routines:[], rlogs:{}, sections:[], recurring:[], reclogs:{}, pages:[], events:{}, worklogs:[] });
   const t = new Date();
   Object.assign(view, { page:'calendar', sectionId:null, year:t.getFullYear(), month:t.getMonth(),
                         selected:todayStr(), adding:null, editing:null, expanded:null, recForm:null, pageId:null });
@@ -621,7 +681,7 @@ async function startApp(session, fromLogin){
 /* =================== 데이터 불러오기 =================== */
 async function reloadAll(){
   loaded.clear();
-  await Promise.all([ loadSections(), loadChecks(), loadRoutines(), loadRecurring(), loadPages(), ensureMonth(view.year, view.month, true) ]);
+  await Promise.all([ loadSections(), loadChecks(), loadRoutines(), loadRecurring(), loadPages(), loadWorklogs(), ensureMonth(view.year, view.month, true) ]);
   render();
 }
 async function loadSections(){
@@ -650,6 +710,11 @@ async function loadRecurring(){
     .select('id,text,emoji,rule,weekdays,month_day,holiday,start_date,active,position,created_at').order('position').order('created_at');
   if(error) return reportError(error);
   state.recurring = data;
+}
+async function loadWorklogs(){
+  const { data, error } = await sb.from('worklogs').select('id,date,input,output,updated_at').order('date', { ascending:false });
+  if(error) return reportError(error);
+  state.worklogs = data;
 }
 async function loadPages(){
   const { data, error } = await sb.from('pages')
@@ -908,6 +973,7 @@ function render(){
   else if(view.page==='checks') renderCheckBoard();
   else if(view.page==='fixed') renderRecurringBoard();
   else if(view.page==='section') renderSectionPage();
+  else if(view.page==='worklog') renderWorklog();
   else { view.page = 'calendar'; renderCalendar(); }
   if(keep){ const el = document.getElementById(keep.id); if(el && !document.querySelector('.add-in, .edit-in')){ el.value = keep.v; el.focus(); } }
   const focusEl = main.querySelector('.add-in, .edit-in');
@@ -929,11 +995,13 @@ function renderSide(){
       <span class="x" data-delsec="${s.id}" title="섹션 삭제">×</span></button>`).join('');
   document.getElementById('side').innerHTML = `
     <div class="brand">📒 업무노트</div>
+    <button class="search-btn" id="openSearch" title="할 일·일정·메모 등 전체 검색">🔍 검색<kbd>Ctrl K</kbd></button>
     <div class="nav-group">
       ${navBtn('calendar','📅','달력','<span class="badge">메인</span>')}
       ${navBtn('routine','☀️','아침 루틴', cnt(rLeft))}
       ${navBtn('checks','✅','체크리스트', cnt(cLeft))}
       ${navBtn('fixed','🔁','고정업무', cnt(fLeft))}
+      ${navBtn('worklog','📝','업무일지')}
     </div>
     <div class="nav-group">
       <div class="nav-title">내 섹션 <button id="addSec" title="섹션 추가">＋</button></div>
@@ -1260,9 +1328,11 @@ const EDITOR_I18N = { messages:{
     popover:{ Filter:'검색', 'Nothing found':'결과 없음', 'Convert to':'변환' }
   },
   toolNames:{ Text:'텍스트', Heading:'제목', List:'목록', 'Unordered List':'글머리 목록', 'Ordered List':'번호 목록',
-    Checklist:'체크리스트', Table:'표', Delimiter:'구분선', Marker:'형광펜', Bold:'굵게', Italic:'기울임', Link:'링크' },
+    Checklist:'체크리스트', Table:'표', Delimiter:'구분선', Marker:'형광펜', Bold:'굵게', Italic:'기울임', Link:'링크',
+    Image:'이미지', Attachment:'파일 첨부' },
   tools:{
     link:{ 'Add a link':'링크 주소 입력' },
+    image:{ Caption:'사진 설명', 'Select an Image':'이미지 선택', 'With border':'테두리', 'Stretch image':'가로 꽉 채우기', 'With background':'배경' },
     header:{ 'Heading 2':'제목 2', 'Heading 3':'제목 3' },
     list:{ Unordered:'글머리', Ordered:'번호', Checklist:'체크리스트', 'Start with':'시작 번호', 'Counter type':'번호 형식' },
     table:{ 'With headings':'머리글 행 사용', 'Without headings':'머리글 행 없음', 'Add column to left':'왼쪽에 열 추가',
@@ -1286,7 +1356,158 @@ function editorTools(){
   if(window.Table) t.table = { class:Table, inlineToolbar:true, config:{ rows:3, cols:3, withHeadings:true } };
   if(window.Delimiter) t.delimiter = Delimiter;
   if(window.Marker) t.marker = { class:Marker, shortcut:'CMD+SHIFT+M' };
+  if(window.ImageTool) t.image = { class:ImageTool, config:{
+    uploader:{ uploadByFile:uploadFile, uploadByUrl:url=>Promise.resolve({ success:1, file:{ url } }) },
+    captionPlaceholder:'사진 설명 (선택)', buttonContent:'🖼️ 이미지 선택 — 또는 Ctrl+V로 붙여넣기 / 끌어다 놓기',
+    features:{ border:true, caption:'optional', stretch:true, background:false } } };
+  if(window.AttachesTool) t.attaches = { class:AttachesTool, config:{
+    uploader:{ uploadByFile:uploadFile }, types:'*/*', buttonText:'📎 파일 선택 (50MB까지)', errorMessage:'파일을 올리지 못했어요' } };   // types 기본값 '*'는 올바른 accept 값이 아님
+  t.drawing = DrawingTool;
   return t;
+}
+
+// ---------- 이미지·파일: Supabase Storage(비공개)에 올리고, 열 때마다 임시 주소를 새로 받음 ----------
+const BUCKET = 'attachments', SIGN_TTL = 60*60*24;      // 임시 주소 유효기간: 1일 (페이지를 열 때마다 새로 발급)
+// 임시 주소 발급. 파일은 다운로드 이름을 직접 한 번만 인코딩해서 붙임
+// (supabase-js 2.119의 download 옵션은 한글 이름을 두 번 인코딩해 파일 이름이 깨짐)
+async function signedUrl(path, downloadName){
+  const { data } = await sb.storage.from(BUCKET).createSignedUrl(path, SIGN_TTL);
+  if(!data) return '';
+  return downloadName ? `${data.signedUrl}&download=${encodeURIComponent(downloadName)}` : data.signedUrl;
+}
+async function uploadFile(file){
+  if(file.size > 50*1024*1024){ toast('50MB 이하 파일만 올릴 수 있어요'); return { success:0 }; }
+  const ext = ((file.name.match(/\.([a-z0-9]{1,10})$/i) || [])[1] || 'bin').toLowerCase();
+  const path = `${user.id}/${newId()}.${ext}`;              // 저장 경로는 영문으로 (원래 파일 이름은 따로 보관)
+  pending++; updateSync();
+  const up = await sb.storage.from(BUCKET).upload(path, file, { contentType:file.type || 'application/octet-stream', upsert:false });
+  pending--; updateSync();
+  if(up.error){
+    toast(/bucket|not found/i.test(up.error.message) ? '파일 저장소가 없어요. Supabase에서 schema.sql을 다시 실행해 주세요.' : '업로드 실패: ' + up.error.message);
+    return { success:0 };
+  }
+  const isImg = /^image\//.test(file.type);
+  const url = await signedUrl(path, isImg ? null : file.name);
+  return { success:1, file:{ url, path, name:file.name, title:file.name, size:file.size, extension:ext } };
+}
+async function refreshFileUrls(content){
+  const blocks = (content.blocks || []).filter(b=>(b.type==='image' || b.type==='attaches') && b.data && b.data.file && b.data.file.path);
+  await Promise.all(blocks.map(async b=>{
+    const f = b.data.file;
+    const url = await signedUrl(f.path, b.type==='attaches' ? (f.name || 'file') : null);
+    if(url) f.url = url;
+  }));
+}
+
+// ---------- ✏️ 그림 그리기 블록 (선 데이터로 저장 → 가볍고, 나중에 이어 그리기 가능) ----------
+const DRAW_COLORS = ['#1f2328','#e5484d','#f76b15','#e2b203','#30a46c','#0090ff','#8e4ec6'];
+class DrawingTool {
+  static get toolbox(){ return { title:'그림 그리기', icon:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21c3 0 4-2 6-2s3 1 5 1"/><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg>' }; }
+  static get isReadOnlySupported(){ return true; }
+  constructor({ data, block, readOnly }){
+    this.block = block; this.readOnly = readOnly;
+    this.strokes = Array.isArray(data && data.strokes) ? data.strokes : [];
+    this.h = (data && data.height) || 360;                   // 높이 (가로 1000 기준 단위)
+    this.color = DRAW_COLORS[0]; this.size = 4; this.mode = 'pen'; this.redo = [];
+  }
+  render(){
+    const w = document.createElement('div'); w.className = 'draw';
+    w.innerHTML = this.readOnly ? '<canvas class="draw-canvas"></canvas>' : `
+      <div class="draw-bar">
+        ${DRAW_COLORS.map(c=>`<button type="button" class="dc ${c===this.color?'on':''}" data-c="${c}" style="--c:${c}" title="색"></button>`).join('')}
+        <span class="sep"></span>
+        ${[2,4,8].map(n=>`<button type="button" class="ds ${n===this.size?'on':''}" data-s="${n}" title="굵기"><i style="width:${n+2}px;height:${n+2}px"></i></button>`).join('')}
+        <span class="sep"></span>
+        <button type="button" class="dm on" data-m="pen">✏️ 펜</button>
+        <button type="button" class="dm" data-m="hl">🖍 형광펜</button>
+        <button type="button" class="dm" data-m="erase">🧽 지우개</button>
+        <span class="sep"></span>
+        <button type="button" data-a="undo" title="Ctrl+Z">↶ 되돌리기</button>
+        <button type="button" data-a="redo">↷ 다시</button>
+        <button type="button" data-a="clear">전체 지우기</button>
+        <span class="sep"></span>
+        <button type="button" data-a="taller">↕ 캔버스 늘리기</button>
+      </div>
+      <canvas class="draw-canvas"></canvas>`;
+    this.wrap = w; this.canvas = w.querySelector('canvas');
+    this.ro = new ResizeObserver(()=>this.fit()); this.ro.observe(this.canvas);
+    if(!this.readOnly){
+      w.querySelector('.draw-bar').addEventListener('click', e=>this.onBar(e));
+      const c = this.canvas;
+      c.addEventListener('pointerdown', e=>this.down(e));
+      c.addEventListener('pointermove', e=>this.move(e));
+      c.addEventListener('pointerup', e=>this.up(e));
+      c.addEventListener('pointercancel', e=>this.up(e));
+    }
+    return w;
+  }
+  unit(){ return (this.canvas.clientWidth || 1000) / 1000; }
+  fit(){
+    const u = this.unit(), dpr = window.devicePixelRatio || 1;
+    this.canvas.style.height = Math.round(this.h * u) + 'px';
+    this.canvas.width = Math.round(this.canvas.clientWidth * dpr);
+    this.canvas.height = Math.round(this.h * u * dpr);
+    this.redraw();
+  }
+  ctx(){ const g = this.canvas.getContext('2d'), k = this.unit() * (window.devicePixelRatio || 1); g.setTransform(k,0,0,k,0,0); g.lineCap = 'round'; g.lineJoin = 'round'; return g; }
+  styleFor(g, s){
+    g.globalCompositeOperation = s.m==='erase' ? 'destination-out' : 'source-over';
+    g.globalAlpha = s.m==='hl' ? 0.35 : 1;
+    g.strokeStyle = s.c; g.lineWidth = s.m==='hl' ? s.w*3 : s.m==='erase' ? s.w*4 : s.w;
+  }
+  drawStroke(g, s){
+    const p = s.p; if(!p.length) return;
+    this.styleFor(g, s); g.beginPath(); g.moveTo(p[0], p[1]);
+    if(p.length===2) g.lineTo(p[0]+0.1, p[1]);
+    for(let i=2; i<p.length; i+=2) g.lineTo(p[i], p[i+1]);
+    g.stroke();
+  }
+  redraw(){
+    const g = this.ctx();
+    g.save(); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,this.canvas.width,this.canvas.height); g.restore();
+    for(const s of this.strokes) this.drawStroke(g, s);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  pt(e){ const r = this.canvas.getBoundingClientRect(), u = this.unit(); return [Math.round((e.clientX-r.left)/u), Math.round((e.clientY-r.top)/u)]; }
+  down(e){
+    if(e.button!==0 && e.pointerType==='mouse') return;
+    e.preventDefault(); e.stopPropagation();
+    this.canvas.setPointerCapture(e.pointerId);
+    this.cur = { c:this.color, w:this.size, m:this.mode, p:this.pt(e) };
+    this.drawStroke(this.ctx(), this.cur);
+  }
+  move(e){
+    if(!this.cur) return;
+    e.preventDefault();
+    const [x,y] = this.pt(e), p = this.cur.p, lx = p[p.length-2], ly = p[p.length-1];
+    if(Math.abs(x-lx) + Math.abs(y-ly) < 2) return;
+    p.push(x, y);
+    if(this.cur.m==='hl'){ this.redraw(); this.drawStroke(this.ctx(), this.cur); }       // 형광펜은 겹침 없이 다시 그림
+    else { const g = this.ctx(); this.styleFor(g, this.cur); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); }
+  }
+  up(){
+    if(!this.cur) return;
+    this.strokes.push(this.cur); this.cur = null; this.redo = [];
+    this.redraw(); this.changed();
+  }
+  changed(){ if(this.block && this.block.dispatchChange) this.block.dispatchChange(); }
+  onBar(e){
+    const b = e.target.closest('button'); if(!b) return;
+    e.preventDefault();
+    const bar = this.wrap.querySelector('.draw-bar');
+    if(b.dataset.c){ this.color = b.dataset.c; if(this.mode==='erase') this.setMode('pen'); bar.querySelectorAll('.dc').forEach(x=>x.classList.toggle('on', x===b)); }
+    if(b.dataset.s){ this.size = +b.dataset.s; bar.querySelectorAll('.ds').forEach(x=>x.classList.toggle('on', x===b)); }
+    if(b.dataset.m) this.setMode(b.dataset.m);
+    const a = b.dataset.a;
+    if(a==='undo' && this.strokes.length){ this.redo.push(this.strokes.pop()); this.redraw(); this.changed(); }
+    if(a==='redo' && this.redo.length){ this.strokes.push(this.redo.pop()); this.redraw(); this.changed(); }
+    if(a==='clear' && this.strokes.length && confirm('그림을 모두 지울까요?')){ this.redo = []; this.strokes = []; this.redraw(); this.changed(); }
+    if(a==='taller'){ this.h = Math.min(this.h + 180, 2400); this.fit(); this.changed(); }
+  }
+  setMode(m){ this.mode = m; this.wrap.querySelectorAll('.dm').forEach(x=>x.classList.toggle('on', x.dataset.m===m)); }
+  save(){ return { strokes:this.strokes, height:this.h }; }
+  validate(){ return true; }
+  destroy(){ if(this.ro) this.ro.disconnect(); }
 }
 function createEditor(pg){
   const holder = document.getElementById('editor');
@@ -1298,11 +1519,17 @@ function createEditor(pg){
     return;
   }
   editorPageId = pg.id; pageDirty = false;
-  const data = pg.content && Array.isArray(pg.content.blocks) ? pg.content : { blocks:[] };
+  const data = JSON.parse(JSON.stringify(pg.content && Array.isArray(pg.content.blocks) ? pg.content : { blocks:[] }));
+  const myKey = main.dataset.key;
+  holder.innerHTML = '<div class="empty-msg">불러오는 중…</div>';
+  refreshFileUrls(data).catch(()=>{}).then(()=>{
+  if(main.dataset.key !== myKey || editor) return;        // 그새 다른 페이지로 이동했으면 취소
+  holder.innerHTML = '';
   editor = new EditorJS({
     holder, data, tools:editorTools(), i18n:EDITOR_I18N, minHeight:160,
     placeholder:"여기에 메모를 적으세요. 왼쪽 ＋ 버튼(또는 빈 줄에서 Tab)으로 체크리스트 · 표 · 제목 · 목록을 넣을 수 있어요.",
     onChange:()=>{ pageDirty = true; clearTimeout(pageSaveTimer); pageSaveTimer = setTimeout(savePage, 800); updatePageMeta(); }
+  });
   });
 }
 async function saveFrom(ed, id){
@@ -1352,7 +1579,7 @@ function renderSectionPage(){
           <div class="pmeta" id="pmeta"></div>
           <div class="ebar"><span class="lab">빠른 이모지</span>
             ${EMOJIS.map(x=>`<button data-ins="${x.e}" title="${x.n} — 커서 위치에 넣기">${x.e}</button>`).join('')}
-            <span class="tip">＋ 버튼 → 체크리스트 · 표 · 제목 · 목록 · 구분선 / 글자 선택 → 굵게 · 형광펜</span></div>
+            <span class="tip">＋ 버튼 → 체크리스트 · 표 · 이미지 · 파일 · 그림 그리기 · 제목 · 목록 / 이미지는 Ctrl+V로 바로 붙여넣기</span></div>
           <div id="editor" class="editor"></div>`
           : `<div class="placeholder" style="border:0"><div class="big">📝</div>이 섹션에 아직 페이지가 없어요.<br><br>
               <button class="btn primary" id="padd2">＋ 첫 페이지 만들기</button></div>`}
@@ -1427,6 +1654,292 @@ evModal.addEventListener('submit', e=>{
 });
 evModal.addEventListener('change', e=>{ if(e.target.id==='ev-start'){ const en = document.getElementById('ev-end'); if(en.value < e.target.value) en.value = e.target.value; } });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !evModal.hidden){ e.stopImmediatePropagation(); closeEventForm(); } }, true);
+
+/* =================== 🔍 전체 검색 =================== */
+const sModal = document.getElementById('smodal');
+let sTimer = null, sSeq = 0, sResults = [], sIndex = 0;
+function stripHtml(h){ const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent || ''; }
+function blockText(b){
+  const d = b.data || {};
+  const items = l => (l || []).map(i=>typeof i==='string' ? stripHtml(i) : stripHtml(i.content) + ' ' + items(i.items)).join(' ');
+  if(b.type==='list' || b.type==='checklist') return items(d.items);
+  if(b.type==='table') return (d.content || []).flat().map(stripHtml).join(' ');
+  if(b.type==='image') return stripHtml(d.caption);
+  if(b.type==='attaches') return (d.title || '') + ' ' + ((d.file && d.file.name) || '');
+  return stripHtml(d.text);
+}
+const pageText = p => (p.content && p.content.blocks || []).map(blockText).join('\n');
+function snippet(text, q){
+  const t = text.replace(/\s+/g,' ').trim(), i = t.toLowerCase().indexOf(q.toLowerCase());
+  if(i < 0) return t.slice(0, 80);
+  const a = Math.max(0, i-30); return (a ? '…' : '') + t.slice(a, i+q.length+50) + (i+q.length+50 < t.length ? '…' : '');
+}
+function hl(text, q){
+  const t = esc(text); if(!q) return t;
+  const re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+  return t.replace(re, m=>`<mark>${m}</mark>`);
+}
+function openSearch(){
+  sModal.innerHTML = `<div class="modal-card scard" role="dialog" aria-label="검색">
+      <div class="sbox">🔍<input type="text" id="sq" placeholder="할 일, 일정, 메모, 체크리스트, 업무일지 검색…" autocomplete="off"><button class="x" data-sact="close" style="font-size:20px;color:var(--muted)">×</button></div>
+      <div class="sres" id="sres"><div class="sempty">검색어를 입력하세요. ↑↓로 고르고 Enter로 열어요.</div></div></div>`;
+  sModal.hidden = false; sResults = []; sIndex = 0;
+  document.getElementById('sq').focus();
+}
+function closeSearch(){ sModal.hidden = true; }
+async function runSearch(raw){
+  const seq = ++sSeq, q = raw.trim(), res = document.getElementById('sres');
+  if(!q){ res.innerHTML = '<div class="sempty">검색어를 입력하세요. ↑↓로 고르고 Enter로 열어요.</div>'; sResults = []; return; }
+  const like = q.replace(/[,()%*\\"]/g, ' ').trim();
+  const has = t => (t || '').toLowerCase().includes(q.toLowerCase());
+  res.innerHTML = '<div class="sempty"><span class="spin"></span>찾는 중…</div>';
+  // 서버 검색 (보고 있지 않은 달의 할 일·일정까지 모두)
+  const pat = `%${like}%`;
+  const [t, ev, wl] = like ? await Promise.all([
+    sb.from('todos').select(TODO_COLS).or(`text.ilike.${pat},memo.ilike.${pat}`).order('date', { ascending:false }).limit(50),
+    sb.from('events').select('id,title,start_date,end_date,time,color,highlight,memo,created_at').or(`title.ilike.${pat},memo.ilike.${pat}`).order('start_date', { ascending:false }).limit(30),
+    sb.from('worklogs').select('id,date,input,output,updated_at').or(`input.ilike.${pat},output.ilike.${pat}`).order('date', { ascending:false }).limit(20)
+  ]) : [{data:[]},{data:[]},{data:[]}];
+  if(seq !== sSeq) return;                                  // 더 최근 검색이 있으면 버림
+  const err = [t, ev, wl].find(r=>r.error); if(err) reportError(err.error);
+  const R = [];
+  (ev.data || []).forEach(x=>R.push({ g:'📅 일정', k:'event', id:x.id, obj:x, icon:'📅', title:x.title, sub:x.memo ? snippet(x.memo, q) : '', date:evRange(x) }));
+  (t.data || []).forEach(x=>R.push({ g:'☑️ 할 일', k:'todo', id:x.id, date:x.date, icon:x.done ? '✅' : (x.emoji || '▫️'), title:x.text, sub:has(x.memo) ? snippet(x.memo, q) : '', dlabel:short(x.date) }));
+  recurringSorted().filter(r=>has(r.text)).forEach(r=>R.push({ g:'🔁 고정업무', k:'fixed', id:r.id, icon:r.emoji || '🔁', title:r.text, sub:ruleText(r) }));
+  state.checks.filter(c=>has(c.text)).forEach(c=>R.push({ g:'✅ 체크리스트', k:'check', id:c.id, icon:c.done ? '✅' : '☐', title:c.text, sub:c.done ? '완료' : '미처리', dlabel:short(c.date) }));
+  routinesSorted().filter(r=>has(r.text)).forEach(r=>R.push({ g:'☀️ 아침 루틴', k:'routine', id:r.id, icon:'☀️', title:r.text }));
+  state.pages.forEach(pg=>{
+    const body = pageText(pg), sec = state.sections.find(s=>s.id===pg.section_id);
+    if(has(pg.title) || has(body)) R.push({ g:'📁 메모 페이지', k:'page', id:pg.id, sid:pg.section_id, icon:sec ? sec.emoji : '📄',
+      title:pg.title || '제목 없음', sub:(sec ? sec.name + ' · ' : '') + (has(body) ? snippet(body, q) : ''), dlabel:timeLabel(pg.updated_at) });
+  });
+  state.sections.filter(s=>has(s.name)).forEach(s=>R.push({ g:'📁 섹션', k:'section', id:s.id, icon:s.emoji, title:s.name }));
+  (wl.data || []).forEach(x=>R.push({ g:'📝 업무일지', k:'worklog', id:x.id, date:x.date, icon:'📝', title:`${short(x.date)} 업무일지`, sub:snippet(has(x.input) ? x.input : x.output, q) }));
+  sResults = R; sIndex = 0;
+  if(!R.length){ res.innerHTML = `<div class="sempty">'${esc(q)}'에 대한 결과가 없어요.</div>`; return; }
+  let html = '', last = '';
+  R.forEach((r,i)=>{
+    if(r.g !== last){ html += `<div class="sgroup">${r.g}</div>`; last = r.g; }
+    html += `<div class="sitem ${i===0?'on':''}" data-si="${i}"><span class="si">${esc(r.icon)}</span>
+      <div class="sm"><div class="st">${hl(r.title, q)}</div>${r.sub ? `<div class="ss">${hl(r.sub, q)}</div>` : ''}</div>
+      ${r.dlabel || (r.k==='event' && r.date) ? `<span class="sd">${esc(r.dlabel || r.date)}</span>` : ''}</div>`;
+  });
+  res.innerHTML = html;
+}
+async function jumpToDate(date){
+  const d = parse(date);
+  view.page = 'calendar'; view.selected = date; view.year = d.getFullYear(); view.month = d.getMonth(); view.adding = null;
+  render(); await ensureMonth(view.year, view.month); render();
+  const cell = main.querySelector(`.cell[data-date="${date}"]`);
+  if(cell){ cell.scrollIntoView({ block:'center' }); cell.classList.add('flash'); }
+}
+async function openResult(r){
+  closeSearch();
+  if(r.k==='todo'){ view.expanded = r.id; await jumpToDate(r.date); }
+  else if(r.k==='event'){ await jumpToDate(r.obj.start_date); openEventForm(state.events[r.id] || r.obj); }
+  else if(r.k==='check'){ view.page = 'checks'; view.checkTab = 'all'; render(); }
+  else if(r.k==='routine'){ view.page = 'routine'; render(); }
+  else if(r.k==='fixed'){ view.page = 'fixed'; render(); }
+  else if(r.k==='page'){ view.page = 'section'; view.sectionId = r.sid; view.pageId = r.id; render(); }
+  else if(r.k==='section'){ view.page = 'section'; view.sectionId = r.id; view.pageId = null; render(); }
+  else if(r.k==='worklog'){ view.page = 'worklog'; view.wlDate = r.date; view.wlDraft = null; render(); }
+}
+sModal.addEventListener('input', e=>{ if(e.target.id==='sq'){ clearTimeout(sTimer); const v = e.target.value; sTimer = setTimeout(()=>runSearch(v), 250); } });
+sModal.addEventListener('click', e=>{
+  if(e.target===sModal || e.target.dataset.sact==='close') return closeSearch();
+  const it = e.target.closest('[data-si]'); if(it) openResult(sResults[+it.dataset.si]);
+});
+sModal.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ e.stopPropagation(); return closeSearch(); }
+  if(!sResults.length) return;
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    e.preventDefault();
+    sIndex = (sIndex + (e.key==='ArrowDown' ? 1 : -1) + sResults.length) % sResults.length;
+    sModal.querySelectorAll('.sitem').forEach(x=>x.classList.toggle('on', +x.dataset.si===sIndex));
+    const on = sModal.querySelector('.sitem.on'); if(on) on.scrollIntoView({ block:'nearest' });
+  }
+  if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); openResult(sResults[sIndex]); }
+});
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey || e.metaKey) && (e.key==='k' || e.key==='K') && user && !appEl.hidden
+     && !(e.target.closest && e.target.closest('.codex-editor'))){     // 메모 편집기 안에서는 Ctrl+K = 링크 넣기
+    e.preventDefault(); sModal.hidden ? openSearch() : closeSearch();
+  }
+});
+
+/* =================== 📝 업무일지 작성기 =================== */
+const WL_RULES = [
+  [/회의|미팅|면담|협의|논의|워크숍/, ['회의 안건 사전 검토 및 관련 자료 준비','주요 논의 사항 정리 및 의견 공유','결정 사항 및 후속 조치(Action Item) 정리']],
+  [/보고/, ['보고 내용 구성 및 관련 데이터 취합','보고 자료 작성 및 내용 검토','보고 후 피드백 사항 정리 및 반영']],
+  [/작성|기안|문서|초안|품의|계획서|제안서/, ['문서 구성안 수립 및 필요 자료 수집','초안 작성 및 내용·형식 검토','최종본 정리 및 관련자 공유']],
+  [/검토|확인|점검|체크|모니터링|분석/, ['관련 자료 및 세부 항목 검토','이상 여부 및 누락 사항 확인','검토 결과 정리 및 후속 조치 사항 도출']],
+  [/메일|이메일|회신|연락|전화|통화|문의|응대|요청/, ['요청·문의 사항 내용 파악','관련 내용 확인 후 회신','진행 상황 공유 및 후속 일정 조율']],
+  [/정산|결제|비용|청구|견적|예산|구매|발주|계약|세금|송장/, ['관련 증빙 및 금액 내역 확인','항목별 대조 및 처리','처리 결과 정리 및 기록']],
+  [/정리|취합|자료|데이터|엑셀|집계|통계|리스트/, ['관련 자료 수집 및 취합','항목별 분류 및 정리','정리 결과 공유 및 보관']],
+  [/교육|학습|세미나|강의|연수/, ['교육 내용 수강 및 핵심 내용 정리','업무 적용 방안 검토']],
+  [/일정|스케줄|예약|출장/, ['관련 일정 확인 및 조율','일정 확정 및 관계자 공유']],
+  [/개발|수정|코드|배포|테스트|오류|버그|개선|기능/, ['요구 사항 및 현상 분석','작업 진행 및 테스트','결과 확인 및 반영']],
+  [/디자인|시안|기획|아이디어/, ['요구 사항 및 참고 자료 검토','시안·기획안 구상 및 작성','관련자 의견 수렴 및 보완']],
+  [/고객|거래처|업체|협력사|파트너/, ['요청 사항 및 현황 파악','관련 내용 협의 및 대응','협의 결과 정리 및 공유']]
+];
+const WL_DEFAULT = ['업무 내용 확인 및 진행','진행 결과 확인 및 정리'];
+function wlLines(text){
+  return text.split('\n').map(l=>l.replace(/^\s*([-*•·▪■□☐☑✓✔️✅]|\d+[.)])\s*/,'').replace(/\s*\((진행 중|완료)\)\s*$/,m=>m).trim()).filter(Boolean);
+}
+function makeWorklogBasic(notes, date, style, length, tomorrow){
+  const items = wlLines(notes);
+  const det = item => {
+    let d = []; for(const [re, arr] of WL_RULES) if(re.test(item)){ d = arr; break; }
+    if(!d.length) d = WL_DEFAULT;
+    if(length==='normal') d = d.slice(0, 2);
+    if(length==='xlong') d = [...d, '관련 담당자와 진행 상황 공유'];
+    return d;
+  };
+  const out = [`[업무일지] ${longDate(date)}`, '', '■ 금일 업무 내용'];
+  items.forEach((it, i)=>{
+    const d = det(it);
+    if(style==='prose') out.push(`${i+1}. ${it}`, `   ${it} 업무를 수행하였음. ${d.map(x=>x+'하였음.').join(' ')}`);
+    else { out.push(`${i+1}. ${it}`); d.forEach(x=>out.push(`   - ${x}`)); }
+  });
+  if(tomorrow){ out.push('', '■ 익일 예정 업무'); wlLines(tomorrow).forEach(x=>out.push(`- ${x}`)); }
+  out.push('', '■ 특이 사항', '- 특이 사항 없음');
+  return out.join('\n');
+}
+async function wlDayItems(d){
+  const [t, rl, ro] = await Promise.all([
+    sb.from('todos').select('text,done').eq('date', d).order('created_at'),
+    sb.from('recurring_logs').select('recurring_id').eq('date', d),
+    sb.from('routine_logs').select('routine_id').eq('date', d)
+  ]);
+  const lines = [];
+  eventsOn(d).forEach(x=>lines.push(`${x.title}${x.time ? ' ('+x.time+')' : ''}`));
+  (rl.data || []).forEach(x=>{ const r = state.recurring.find(y=>y.id===x.recurring_id); if(r) lines.push(r.text); });
+  (t.data || []).forEach(x=>lines.push(x.done ? x.text : `${x.text} (진행 중)`));
+  state.checks.filter(c=>c.done && c.done_at && ymd(new Date(c.done_at))===d).forEach(c=>lines.push(c.text));
+  (ro.data || []).forEach(x=>{ const r = state.routines.find(y=>y.id===x.routine_id); if(r) lines.push(r.text); });
+  return [...new Set(lines)];
+}
+async function wlTomorrow(d){
+  const n = nextWorkday(d);
+  const { data } = await sb.from('todos').select('text').eq('date', n).eq('done', false);
+  return [...recFor(n).map(r=>r.text), ...(data || []).map(x=>x.text)].join('\n');
+}
+const Worklogs = {
+  save(date, input, output){
+    const now = new Date().toISOString();
+    let w = state.worklogs.find(x=>x.date===date);
+    if(w){ Object.assign(w, { input, output, updated_at:now }); sync(sb.from('worklogs').update({ input, output, updated_at:now }).eq('id', w.id)); }
+    else { w = { id:newId(), date, input, output, updated_at:now }; state.worklogs.unshift(w); sync(sb.from('worklogs').insert({ id:w.id, date, input, output })); }
+    state.worklogs.sort((a,b)=>b.date.localeCompare(a.date));
+    return w;
+  }
+};
+function wlDraft(){
+  const d = view.wlDate, saved = state.worklogs.find(x=>x.date===d);
+  if(!view.wlDraft || view.wlDraft.date!==d) view.wlDraft = { date:d, input:saved ? saved.input : '', output:saved ? saved.output : '' };
+  return view.wlDraft;
+}
+function setWlStatus(t, err){ const el = document.getElementById('wl-status'); if(el){ el.className = 'wl-status' + (err ? ' err' : ''); el.innerHTML = t; } }
+function renderWorklog(){
+  const d = view.wlDate, dr = wlDraft(), saved = state.worklogs.find(x=>x.date===d);
+  const seg = (attr, cur, opts) => `<div class="seg">${opts.map(([k,l])=>`<button class="${cur===k?'on':''}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
+  main.innerHTML = `
+    <div class="board" style="max-width:1240px">
+      <div class="toolbar"><h1 style="text-align:left;margin:0">📝 업무일지</h1></div>
+      <div class="page-sub">오늘 한 일을 짧게 적으면, 회사에 낼 수 있는 업무일지로 자세히 풀어 써 줘요. 완성본은 고쳐 쓰고 복사해서 붙여 넣으면 돼요.</div>
+      <section class="card" style="margin-bottom:16px">
+        <div class="f-row"><span class="f-lab">날짜</span><input type="date" id="wl-date" value="${d}">
+          <span class="muted">${longDate(d)}${saved ? ' · 저장된 업무일지 있음' : ''}</span></div>
+        ${state.worklogs.length ? `<div class="f-row" style="margin-top:10px"><span class="f-lab">지난 업무일지</span><div class="wl-hist">
+          ${state.worklogs.slice(0, 12).map(w=>`<button class="${w.date===d?'on':''}" data-wld="${w.date}">${short(w.date)}</button>`).join('')}</div></div>` : ''}
+      </section>
+      <div class="wl-grid">
+        <section class="card">
+          <div class="card-head"><h2>✍️ 오늘 한 일 <span class="muted">간단히</span></h2>
+            <button class="link" id="wl-import" title="달력의 할 일·고정업무·일정·체크리스트·루틴에서 가져오기">📥 이 날 한 일 불러오기</button></div>
+          <textarea id="wl-input" placeholder="한 줄에 하나씩 짧게 적어 주세요.&#10;예)&#10;견적서 검토&#10;A사 미팅&#10;주간보고 작성">${esc(dr.input)}</textarea>
+          <div class="wl-opts">
+            <span class="lab">형식</span>${seg('data-wls', view.wlStyle, [['list','개조식'],['prose','서술형']])}
+            <span class="lab">분량</span>${seg('data-wll', view.wlLength, [['normal','보통'],['long','자세히'],['xlong','아주 자세히']])}
+          </div>
+          <div class="wl-btns">
+            <button class="btn primary" id="wl-ai">✨ AI로 자세히 쓰기</button>
+            <button class="btn" id="wl-basic">⚡ 바로 변환 (AI 없이)</button>
+          </div>
+          <div class="wl-status" id="wl-status"></div>
+          <div class="wl-note">· <b>AI로 자세히 쓰기</b>는 적어 주신 업무를 목적·진행 과정·결과로 나누어 길고 전문적으로 풀어 써요. 하지 않은 업무나 숫자·이름은 지어내지 않아요 (나중에 확인될 때 곤란해지지 않도록).<br>
+            · <b>바로 변환</b>은 AI 없이 정해진 문장 틀로 즉시 만들어요. 설정이 필요 없어요.<br>
+            · 다음 근무일 할 일·고정업무가 있으면 "익일 예정 업무"에 자동으로 넣어요.</div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>📄 완성된 업무일지</h2><span class="muted" id="wl-saved">${saved ? '저장됨 · ' + timeLabel(saved.updated_at) : ''}</span></div>
+          <textarea id="wl-output" placeholder="왼쪽에서 변환하면 여기에 업무일지가 나와요. 자유롭게 고쳐 쓸 수 있어요.">${esc(dr.output)}</textarea>
+          <div class="wl-btns">
+            <button class="btn primary" id="wl-copy">📋 복사하기</button>
+            <button class="btn" id="wl-save">💾 저장</button>
+          </div>
+        </section>
+      </div>
+    </div>`;
+}
+let wlBusy = false;
+async function onWorklogClick(e){
+  const el = e.target, dr = wlDraft();
+  const b = el.closest('button'); if(!b) return;
+  if(b.dataset.wls){ view.wlStyle = b.dataset.wls; return render(); }
+  if(b.dataset.wll){ view.wlLength = b.dataset.wll; return render(); }
+  if(b.dataset.wld){ view.wlDate = b.dataset.wld; view.wlDraft = null; return render(); }
+  if(b.id==='wl-import'){
+    setWlStatus('<span class="spin"></span>불러오는 중…');
+    const lines = await wlDayItems(view.wlDate);
+    const cur = wlLines(dr.input), add = lines.filter(l=>!cur.includes(l));
+    if(!lines.length) return setWlStatus('이 날 달력에 기록된 할 일·일정이 없어요. 직접 적어 주세요.');
+    dr.input = [dr.input.trim(), ...add].filter(Boolean).join('\n');
+    document.getElementById('wl-input').value = dr.input;
+    return setWlStatus(add.length ? `${add.length}개 항목을 불러왔어요. 필요 없는 줄은 지우고, 빠진 일은 더 적어 주세요.` : '이미 모두 들어 있어요.');
+  }
+  if(b.id==='wl-basic' || b.id==='wl-ai'){
+    if(wlBusy) return;
+    const notes = dr.input.trim();
+    if(!notes){ setWlStatus('오늘 한 일을 한 줄 이상 적어 주세요.', true); return document.getElementById('wl-input').focus(); }
+    const tomorrow = await wlTomorrow(view.wlDate);
+    if(b.id==='wl-basic'){
+      dr.output = makeWorklogBasic(notes, view.wlDate, view.wlStyle, view.wlLength, tomorrow);
+      document.getElementById('wl-output').value = dr.output;
+      return setWlStatus('변환했어요. 오른쪽에서 고친 뒤 복사하거나 저장하세요.');
+    }
+    wlBusy = true; b.disabled = true;
+    setWlStatus('<span class="spin"></span>AI가 업무일지를 쓰는 중… (10~40초)');
+    let msg = null;
+    try{
+      const { data, error } = await sb.functions.invoke('worklog', { body:{ notes, date:longDate(view.wlDate), style:view.wlStyle, length:view.wlLength, tomorrow } });
+      if(error){
+        let body = null; try{ body = await error.context.json(); }catch(_){}
+        const status = error.context && error.context.status;
+        msg = (body && body.error) || (status===404 || /Failed to send|fetch/i.test(error.message)
+          ? 'AI 기능이 아직 설정되지 않았어요. README의 "AI 업무일지 설정"을 따라 해 주세요. 그동안은 ⚡ 바로 변환을 쓸 수 있어요.'
+          : error.message);
+      } else {
+        dr.output = data.text;
+        if(view.page==='worklog') document.getElementById('wl-output').value = dr.output;
+        setWlStatus(data.truncated ? '작성했어요. 다만 너무 길어서 끝부분이 잘렸을 수 있어요.' : '작성했어요 ✨ 내용을 확인하고 고친 뒤 복사하거나 저장하세요.');
+      }
+    }catch(err){ msg = '서버에 연결하지 못했어요: ' + (err.message || err); }
+    wlBusy = false; b.disabled = false;
+    if(msg) setWlStatus(esc(msg), true);
+    return;
+  }
+  if(b.id==='wl-copy'){
+    const ta = document.getElementById('wl-output'); if(!ta.value.trim()) return setWlStatus('복사할 내용이 없어요.', true);
+    try{ await navigator.clipboard.writeText(ta.value); }catch(_){ ta.select(); document.execCommand('copy'); }
+    return toast('업무일지를 복사했어요 📋 원하는 곳에 붙여 넣으세요');
+  }
+  if(b.id==='wl-save'){
+    const w = Worklogs.save(view.wlDate, dr.input, dr.output);
+    const s = document.getElementById('wl-saved'); if(s) s.textContent = '저장됨 · ' + timeLabel(w.updated_at);
+    return toast('업무일지를 저장했어요');
+  }
+}
 
 /* =================== 오늘 브리핑 팝업 =================== */
 let briefOverdue = [], briefLoading = false;
@@ -1553,6 +2066,7 @@ document.getElementById('side').addEventListener('click', e=>{
     });
     inp.addEventListener('blur', ()=>setTimeout(()=>{ if(box.isConnected) box.innerHTML=''; },150));
   }
+  if(e.target.closest('#openSearch')) return openSearch();
   if(e.target.id==='themeBtn'){
     const order=['auto','light','dark'];
     theme = order[(order.indexOf(theme)+1)%3];
@@ -1584,6 +2098,7 @@ main.addEventListener('click', e=>{
   if(nav){ view.page = nav.dataset.nav; view.editing = null; return render(); }
   if(view.page==='fixed') return onRecurringClick(e);
   if(view.page==='section') return onSectionClick(e);
+  if(view.page==='worklog') return onWorklogClick(e);
   if(e.target.dataset.tact==='rtoggle' || e.target.dataset.act==='rtoggle'){
     const r = state.recurring.find(x=>x.id===e.target.closest('[data-recid]').dataset.recid);
     const date = e.target.dataset.act ? e.target.closest('.cell').dataset.date : view.selected;
@@ -1789,6 +2304,8 @@ function flushMemo(){
 }
 main.addEventListener('input', e=>{
   if(e.target.id==='rf-text' && view.recForm){ view.recForm.text = e.target.value; return; }
+  if(e.target.id==='wl-input'){ wlDraft().input = e.target.value; return; }
+  if(e.target.id==='wl-output'){ wlDraft().output = e.target.value; return; }
   if(e.target.id==='ptitle'){
     const pg = state.pages.find(p=>p.id===view.pageId); if(!pg) return;
     pg.title = e.target.value;
@@ -1806,6 +2323,7 @@ main.addEventListener('input', e=>{
 });
 main.addEventListener('change', e=>{
   if(e.target.id==='bcdate'){ view.bcDate = e.target.value || todayStr(); return; }
+  if(e.target.id==='wl-date'){ view.wlDate = e.target.value || todayStr(); view.wlDraft = null; return render(); }
   const f = view.recForm;
   if(f && e.target.id==='rf-mday'){ f.month_day = +e.target.value; return render(); }
   if(f && e.target.id==='rf-hol'){ f.holiday = e.target.value; return render(); }
