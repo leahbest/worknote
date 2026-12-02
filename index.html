@@ -323,7 +323,10 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .pitem:hover .del{opacity:1}
 .pitem .del:hover{color:var(--sun)}
 .padd{width:100%;margin-top:6px;font-size:13px}
-.pview{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 28px 40px;min-height:480px}
+.pview{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 28px 40px;min-height:480px}
+.phead{position:sticky;top:-20px;z-index:3;background:var(--panel);margin:0 -28px;padding:22px 28px 2px;border-radius:10px 10px 0 0;border-bottom:1px solid transparent}
+.phead.stuck{border-bottom-color:var(--line);box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
+.phead .ebar{margin-bottom:10px}
 .ptitle{font-size:26px!important;font-weight:700;border:0!important;padding:2px 0!important;background:transparent!important}
 .pmeta{font-size:12px;color:var(--muted);margin:4px 0 12px}
 .ebar{display:flex;align-items:center;gap:2px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:14px;background:var(--bg)}
@@ -545,7 +548,16 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
   .pitem.on{border-bottom-color:var(--accent)}
   .pitem .pd{display:none}
   .padd{width:auto;flex:none;margin:0;white-space:nowrap}
-  .pview{padding:14px 12px 30px;min-height:360px}
+  .pview{padding:0 12px 30px;min-height:360px}
+  .phead{margin:0 -12px;padding:12px 12px 2px;top:-12px}
+  .phead .ptitle{font-size:19px!important}
+  .phead .ebar > .lab,.phead .ebar > button[data-ins]{display:none}
+  .phead .fmtbar{border-bottom:0;margin-bottom:0;padding-bottom:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .phead .fmtbar::-webkit-scrollbar{display:none}
+  .phead .fmtbar .lab{display:none}
+  .phead .fmtbar button{flex:none}
+  .phead .ebar{padding:4px 6px;margin-bottom:6px}
+  .phead .pmeta{margin:2px 0 6px}
   .ptitle{font-size:21px!important}
   .ebar .tip{display:none}
   .editor{padding-left:0}
@@ -579,6 +591,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/marker@1.4.0/dist/marker.umd.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.10.3/dist/image.umd.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/attaches@1.3.2/dist/attaches.umd.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/editorjs-undo@2.0.28/dist/bundle.js"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gate-card"><div class="gate-logo">📒 업무노트</div><div class="loading">불러오는 중…</div></div></div>
@@ -614,7 +627,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-8';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-9';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -1416,6 +1429,7 @@ function renderCalendar(){
   main.querySelectorAll('.memo-in').forEach(autoGrow);
 }
 function growMl(t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+main.addEventListener('scroll', ()=>{ const h = main.querySelector('.phead'); if(h) h.classList.toggle('stuck', h.getBoundingClientRect().top <= main.getBoundingClientRect().top + 1); }, { passive:true });
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.max(64, t.scrollHeight+2)+'px'; }
 
 function editingInput(kind, item){
@@ -1616,7 +1630,7 @@ const EDITOR_I18N = { messages:{
   },
   blockTunes:{ delete:{ Delete:'삭제', 'Click to delete':'한 번 더 누르면 삭제' }, moveUp:{ 'Move up':'위로' }, moveDown:{ 'Move down':'아래로' } }
 }};
-let editor = null, editorPageId = null, pageDirty = false, pageSaveTimer = null, titleTimer = null;
+let editor = null, editorPageId = null, pageDirty = false, pageSaveTimer = null, titleTimer = null, undoMgr = null;
 function editorTools(){
   const t = {};
   if(window.Header) t.header = { class:Header, inlineToolbar:INLINE_ORDER, config:{ levels:[2,3], defaultLevel:2, placeholder:'제목' }, shortcut:'CMD+SHIFT+H' };
@@ -1711,6 +1725,7 @@ function openFmtPop(anchor, kind){
   placePop(anchor);
 }
 function applyFmt(kind, anchorEl){
+  if(kind==='undo' || kind==='redo'){ if(undoMgr) undoMgr[kind](); else toast('편집기를 아직 불러오는 중이에요'); return; }
   const r = pickRange(); if(!r) return;
   const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
   if(kind==='size' || kind==='color'){ fmtRange = r.cloneRange(); return openFmtPop(anchorEl || { getBoundingClientRect:()=>r.getBoundingClientRect() }, kind); }
@@ -1919,8 +1934,11 @@ function createEditor(pg){
   refreshFileUrls(data).catch(()=>{}).then(()=>{
   if(main.dataset.key !== myKey || editor) return;        // 그새 다른 페이지로 이동했으면 취소
   holder.innerHTML = '';
-  editor = new EditorJS({
+  const ed = editor = new EditorJS({
     holder, data, tools:editorTools(), i18n:EDITOR_I18N, minHeight:160, inlineToolbar:INLINE_ORDER,
+    onReady:()=>{                                   // Ctrl+Z 되돌리기 / Ctrl+Y · Ctrl+Shift+Z 다시 실행
+      if(window.Undo && editor===ed){ undoMgr = new Undo({ editor:ed, maxLength:100 }); if(data.blocks.length) undoMgr.initialize(data); }   // 빈 페이지는 확장이 기본 빈 문단으로 시작
+    },
     placeholder:"여기에 메모를 적으세요. 왼쪽 ＋ 버튼(또는 빈 줄에서 Tab)으로 체크리스트 · 표 · 제목 · 목록을 넣을 수 있어요.",
     onChange:()=>{ pageDirty = true; clearTimeout(pageSaveTimer); pageSaveTimer = setTimeout(savePage, 800); updatePageMeta(); }
   });
@@ -1941,7 +1959,7 @@ function savePage(){
 function destroyEditor(){
   if(!editor) return;
   const ed = editor, id = editorPageId, dirty = pageDirty;
-  editor = null; editorPageId = null; pageDirty = false; clearTimeout(pageSaveTimer);
+  editor = null; editorPageId = null; pageDirty = false; undoMgr = null; clearTimeout(pageSaveTimer);
   (dirty ? saveFrom(ed, id) : Promise.resolve()).finally(()=>{ try{ ed.destroy(); }catch(e){} });
 }
 const timeLabel = iso => { if(!iso) return ''; const d = new Date(iso);
@@ -1969,6 +1987,7 @@ function renderSectionPage(){
       <div class="sec-wrap">
         <aside class="plist"><div id="plist"></div><button class="btn padd" id="padd">＋ 새 페이지</button></aside>
         <article class="pview">${pg ? `
+          <div class="phead">
           <input type="text" id="ptitle" class="ptitle" placeholder="제목 없음" value="${esc(pg.title)}">
           <div class="pmeta" id="pmeta"></div>
           <div class="ebar">
@@ -1983,10 +2002,14 @@ function renderSectionPage(){
               <button data-fmt="strike" title="취소선"><s>S</s></button>
               <button data-fmt="mark" title="형광펜"><mark style="background:#fff3a3;color:#222;padding:0 3px">형광</mark></button>
               <button data-fmt="clear" title="크기·색 서식 지우기">↺ 지우기</button>
+              <span class="sep"></span>
+              <button data-fmt="undo" title="되돌리기 (Ctrl+Z)">↶</button>
+              <button data-fmt="redo" title="다시 실행 (Ctrl+Y)">↷</button>
             </div>
             <span class="lab">빠른 이모지</span>
             ${EMOJIS.map(x=>`<button data-ins="${x.e}" title="${x.n} — 커서 위치에 넣기">${x.e}</button>`).join('')}
             <span class="tip">글자를 선택하면 꾸미기 막대가 떠요 · ＋ 버튼 → 체크리스트 · 표 · 이미지 · 파일 · 그림 · 제목</span></div>
+          </div>
           <div id="editor" class="editor"></div>`
           : `<div class="placeholder" style="border:0"><div class="big">📝</div>이 섹션에 아직 페이지가 없어요.<br><br>
               <button class="btn primary" id="padd2">＋ 첫 페이지 만들기</button></div>`}
