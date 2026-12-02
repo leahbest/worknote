@@ -33,6 +33,14 @@ body{background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 input[type=text]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:4px 8px;outline:none;width:100%}
 input[type=text]:focus{border-color:var(--accent)}
+textarea.ml{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:4px 8px;outline:none;width:100%;resize:none;overflow:hidden;line-height:1.45;display:block}
+textarea.ml:focus{border-color:var(--accent)}
+.todo .txt,.drow .txt,.citem .txt,.brow .txt,.mrow .txt,.sitem .st{white-space:pre-wrap}
+.todo textarea.ml{padding:1px 4px;font-size:12.5px}
+.addbox textarea.ml{font-size:12.5px;padding:3px 6px}
+.addrow textarea.ml{flex:1;padding:7px 10px;width:auto}
+.brow textarea.ml{padding:3px 8px;flex:1;width:auto}
+.f-row textarea.ml{flex:1;min-width:220px;width:auto;padding:7px 10px}
 input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;height:15px;cursor:pointer}
 
 .app{display:grid;grid-template-columns:240px 1fr;height:100vh}
@@ -335,6 +343,17 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .editor .cdx-list__checkbox-check{border-color:var(--line-strong)}
 .editor .ce-delimiter{color:var(--muted)}
 .editor mark.cdx-marker{background:#fff3a3;color:#222}
+.editor .fs-s{font-size:.85em}
+.editor .fs-l{font-size:1.25em;line-height:1.35}
+.editor .fs-xl{font-size:1.6em;line-height:1.3}
+.editor .fs-xxl{font-size:2em;line-height:1.25}
+.fmtbar{display:flex;align-items:center;gap:3px;flex-wrap:wrap;width:100%;padding-bottom:6px;margin-bottom:4px;border-bottom:1px dashed var(--line)}
+.fmtbar button{min-width:30px;height:28px;border-radius:5px;padding:0 7px;font-size:14px;color:var(--text)}
+.fmtbar button:hover{background:var(--hover)}
+.fmtbar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.pop .fs-opt{justify-content:flex-start;padding:4px 10px;grid-column:1/-1}
+.pop .fc-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,24px);gap:5px;padding:2px}
+.pop .fc-grid .sw{margin:0}
 .ce-popover,.ce-inline-toolbar,.ce-popover__container,.ce-conversion-toolbar,.tc-popover{color:#1d1d1f}
 .ce-block--selected .ce-block__content{background:var(--accent-soft)}
 
@@ -486,7 +505,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
   .todo input[type=checkbox],.todo .del,.todo .mi{display:none}
   .todo .emo{width:auto;font-size:9px}
   .todo .emo.empty{display:none}
-  .todo .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .todo .txt{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
   .todo.rec .emo{display:none}
   .cell .todos li:nth-child(n+4){display:none}
   .cell .add,.cell-adds,.addbox{display:none}
@@ -512,6 +531,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
   .f-row input[type=text]{min-width:0;width:100%}
   .addrow{flex-wrap:wrap}
   .addrow input[type=text]{flex:1 1 100%}
+  .f-row textarea.ml{min-width:0;width:100%}
+  .addrow textarea.ml{flex:1 1 100%}
   .tabs{flex-wrap:wrap}
 
   /* 내 섹션 */
@@ -593,7 +614,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-7';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-8';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -1155,7 +1176,7 @@ function render(){
   if(!user) return;
   // 입력 중이던 칸(포커스·글자) 유지
   const a = document.activeElement;
-  const keep = a && a.id && main.contains(a) && a.tagName==='INPUT' && a.type==='text' ? {id:a.id, v:a.value} : null;
+  const keep = a && a.id && main.contains(a) && ((a.tagName==='INPUT' && a.type==='text') || (a.tagName==='TEXTAREA' && a.classList.contains('ml'))) ? {id:a.id, v:a.value} : null;
   renderSide();
   const keepKey = (view.page==='section' && (main.dataset.key||'').startsWith('sec:')) || (view.page==='fun' && main.dataset.key==='fun');
   if(main.dataset.key && !keepKey){ destroyEditor(); stopSmoke(); main.dataset.key = ''; }
@@ -1168,6 +1189,7 @@ function render(){
   else if(view.page==='fun') renderSmoke();
   else { view.page = 'calendar'; renderCalendar(); }
   if(keep){ const el = document.getElementById(keep.id); if(el && !document.querySelector('.add-in, .edit-in')){ el.value = keep.v; el.focus(); } }
+  main.querySelectorAll('textarea.ml').forEach(growMl);
   const focusEl = main.querySelector('.add-in, .edit-in');
   if(focusEl){ focusEl.focus(); if(focusEl.classList.contains('edit-in')) focusEl.select(); }
   if(!modal.hidden) renderBrief();
@@ -1227,7 +1249,7 @@ function renderSide(){
 
 function todoRowCell(t, ds){
   if(view.editing && view.editing.kind==='todo' && view.editing.id===t.id)
-    return `<li class="todo"><input type="text" class="edit-in" data-kind="todo" data-date="${ds}" data-id="${t.id}" value="${esc(t.text)}"></li>`;
+    return `<li class="todo"><textarea rows="1" class="ml edit-in" data-kind="todo" data-date="${ds}" data-id="${t.id}">${esc(t.text)}</textarea></li>`;
   const tc = t.color ? evColor(t.color) : '';
   return `<li class="todo ${t.done?'done':''} ${tc?'tc':''}" data-id="${t.id}" draggable="true"${tc?` style="--tc:${tc}"`:''}>
     <input type="checkbox" ${t.done?'checked':''} data-act="toggle">
@@ -1268,7 +1290,7 @@ function renderCalendar(){
     const cls = ['cell', dcol ? 'dcol' : hlEv&&'hl', !inMonth&&'other', ds===today&&'today', ds===view.selected&&'selected',
       dow===0&&'sun', dow===6&&'sat', hol&&'holiday', total&&done===total&&'alldone'].filter(Boolean).join(' ');
     const add = view.adding===ds
-      ? `<div class="addbox"><input type="text" class="add-in" data-date="${ds}" placeholder="할 일 입력 후 Enter"></div>`
+      ? `<div class="addbox"><textarea rows="1" class="ml add-in" data-date="${ds}" placeholder="할 일 입력 후 Enter (줄바꿈: Shift+Enter)"></textarea></div>`
       : `<div class="cell-adds"><button class="add" data-act="add">＋ 할 일</button><button class="add" data-act="addev">＋ 일정</button><button class="add pal" data-act="pal" title="이 날 칸 색 바꾸기">🎨</button></div>`;
     const evHtml = evs.length ? `<div class="evs">${evs.map(x=>{
       const cl = x.start_date < ds && dow!==0, cr = x.end_date > ds && dow!==6;
@@ -1311,7 +1333,7 @@ function renderCalendar(){
             <span class="txt" style="cursor:default">${esc(c.text)}</span>
             <span class="chip ${c.date<today?'late':''}">${c.date<today?'지남 · ':''}${short(c.date)}</span></li>`).join('')}</ul>`
         : '<div class="empty-msg">처리할 항목이 없어요 👍</div>'}
-      <input type="text" id="cadd" placeholder="＋ 체크 항목 추가 (Enter · 오늘 날짜로)">
+      <textarea rows="1" class="ml" id="cadd" placeholder="＋ 체크 항목 추가 (Enter · 줄바꿈은 Shift+Enter)"></textarea>
     </section>`;
 
   // 📋 할 일 상세 (선택한 날짜)
@@ -1355,7 +1377,7 @@ function renderCalendar(){
       <div class="sub">${selTodos.length?`${tDone}/${selTodos.length} 완료 · 할 일을 클릭하면 메모를 적을 수 있어요`:'등록된 할 일이 없어요. 달력 칸의 ＋ 할 일로 추가하세요.'}</div>
       ${undone?`<button class="btn carry-all" data-tact="carryAll">못 끝낸 ${undone}개 → 다음 근무일 ${short(nwd)}로 넘기기</button>`:''}
       ${selTodos.length?`<ul class="dlist">${ditems}</ul>`:''}
-      <input type="text" id="dadd" class="dadd" placeholder="＋ 이 날 할 일 추가 (Enter)">
+      <textarea rows="1" id="dadd" class="ml dadd" placeholder="＋ 이 날 할 일 추가 (Enter · 줄바꿈은 Shift+Enter)"></textarea>
       ${selRecs.length?`<div class="d-sub">🔁 고정업무</div><ul class="dlist">${selRecs.map(r=>{
         const d = Recurring.isDone(r, sel);
         return `<li class="ditem ${d?'done':''}" data-recid="${r.id}"><div class="drow rec ${r.color?'tc':''}"${r.color?` style="--tc:${evColor(r.color)}"`:''}>
@@ -1393,10 +1415,11 @@ function renderCalendar(){
   }
   main.querySelectorAll('.memo-in').forEach(autoGrow);
 }
+function growMl(t){ t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.max(64, t.scrollHeight+2)+'px'; }
 
 function editingInput(kind, item){
-  return `<input type="text" class="edit-in" data-kind="${kind}" data-id="${item.id}" value="${esc(item.text)}">`;
+  return `<textarea rows="1" class="ml edit-in" data-kind="${kind}" data-id="${item.id}">${esc(item.text)}</textarea>`;
 }
 
 function renderRoutineBoard(){
@@ -1432,7 +1455,7 @@ function renderRoutineBoard(){
         <div class="card-head"><h2>오늘 <span class="muted">${short(today)} · ${done}/${rs.length} 완료</span></h2></div>
         <div class="bar" style="margin-top:8px"><i style="width:${rs.length?Math.round(done/rs.length*100):0}%"></i></div>
         ${rs.length ? rows : '<div class="empty-msg">아직 루틴이 없어요. 예: 메일함 확인, 일정 확인, 어제 미처리 건 확인</div>'}
-        <div class="addrow" style="margin-top:10px"><input type="text" id="radd" placeholder="＋ 루틴 항목 추가 (Enter)"></div>
+        <div class="addrow" style="margin-top:10px"><textarea rows="1" class="ml" id="radd" placeholder="＋ 루틴 항목 추가 (Enter · 줄바꿈은 Shift+Enter)"></textarea></div>
       </section>
       ${hist}
     </div>`;
@@ -1460,7 +1483,7 @@ function renderCheckBoard(){
       <div class="page-sub">확인하고 처리해야 할 항목을 모아 두는 게시판이에요. 처리하지 않은 항목만 메인 화면에 보여요.</div>
       <section class="card">
         <div class="addrow">
-          <input type="text" id="bcadd" placeholder="체크 항목 입력 (Enter)">
+          <textarea rows="1" class="ml" id="bcadd" placeholder="체크 항목 입력 (Enter · 줄바꿈은 Shift+Enter)"></textarea>
           <input type="date" id="bcdate" value="${view.bcDate}" title="날짜(기한)">
           <button class="btn primary" id="bcaddBtn">추가</button>
         </div>
@@ -1532,7 +1555,7 @@ function renderRecurringBoard(){
       <section class="card">
         <h2>${f.id ? '고정업무 수정' : '새 고정업무'}</h2>
         <div class="fgrid">
-          <div class="f-row"><span class="f-lab">업무 내용</span><input type="text" id="rf-text" value="${esc(f.text)}" placeholder="예: 주간보고 작성, 급여 정산"></div>
+          <div class="f-row"><span class="f-lab">업무 내용</span><textarea rows="1" class="ml" id="rf-text" placeholder="예: 주간보고 작성, 급여 정산 (줄바꿈: Shift+Enter)">${esc(f.text)}</textarea></div>
           <div class="f-row"><span class="f-lab">중요도</span><div class="emo-pick">
             <button class="none ${f.emoji?'':'on'}" data-rf-emoji="">없음</button>
             ${EMOJIS.map(x=>`<button class="${f.emoji===x.e?'on':''}" data-rf-emoji="${x.e}" title="${x.n}">${x.e}</button>`).join('')}</div></div>
@@ -1581,7 +1604,7 @@ const EDITOR_I18N = { messages:{
   },
   toolNames:{ Text:'텍스트', Heading:'제목', List:'목록', 'Unordered List':'글머리 목록', 'Ordered List':'번호 목록',
     Checklist:'체크리스트', Table:'표', Delimiter:'구분선', Marker:'형광펜', Bold:'굵게', Italic:'기울임', Link:'링크',
-    Image:'이미지', Attachment:'파일 첨부' },
+    Image:'이미지', Attachment:'파일 첨부', '글자 크기':'글자 크기', '글자 색':'글자 색', '밑줄':'밑줄', '취소선':'취소선' },
   tools:{
     link:{ 'Add a link':'링크 주소 입력' },
     image:{ Caption:'사진 설명', 'Select an Image':'이미지 선택', 'With border':'테두리', 'Stretch image':'가로 꽉 채우기', 'With background':'배경' },
@@ -1596,16 +1619,16 @@ const EDITOR_I18N = { messages:{
 let editor = null, editorPageId = null, pageDirty = false, pageSaveTimer = null, titleTimer = null;
 function editorTools(){
   const t = {};
-  if(window.Header) t.header = { class:Header, inlineToolbar:true, config:{ levels:[2,3], defaultLevel:2, placeholder:'제목' }, shortcut:'CMD+SHIFT+H' };
+  if(window.Header) t.header = { class:Header, inlineToolbar:INLINE_ORDER, config:{ levels:[2,3], defaultLevel:2, placeholder:'제목' }, shortcut:'CMD+SHIFT+H' };
   if(window.EditorjsList){
-    t.checklist = { class:EditorjsList, inlineToolbar:true, config:{ defaultStyle:'checklist' },
+    t.checklist = { class:EditorjsList, inlineToolbar:INLINE_ORDER, config:{ defaultStyle:'checklist' },
       toolbox:[{ title:'체크리스트', icon:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="6" rx="1"/><path d="M4.5 7l1.2 1.2L8 6"/><rect x="3" y="14" width="6" height="6" rx="1"/><path d="M12 7h9M12 17h9"/></svg>', data:{ style:'checklist' } }] };
-    t.list = { class:EditorjsList, inlineToolbar:true, config:{ defaultStyle:'unordered' },
+    t.list = { class:EditorjsList, inlineToolbar:INLINE_ORDER, config:{ defaultStyle:'unordered' },
       toolbox:[
         { title:'글머리 목록', icon:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="7" r="1.3" fill="currentColor"/><circle cx="5" cy="17" r="1.3" fill="currentColor"/><path d="M10 7h11M10 17h11"/></svg>', data:{ style:'unordered' } },
         { title:'번호 목록', icon:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h2v5M4 10h3M4 14h3l-3 4h3M10 7h11M10 17h11"/></svg>', data:{ style:'ordered' } }] };
   }
-  if(window.Table) t.table = { class:Table, inlineToolbar:true, config:{ rows:3, cols:3, withHeadings:true } };
+  if(window.Table) t.table = { class:Table, inlineToolbar:INLINE_ORDER, config:{ rows:3, cols:3, withHeadings:true } };
   if(window.Delimiter) t.delimiter = Delimiter;
   if(window.Marker) t.marker = { class:Marker, shortcut:'CMD+SHIFT+M' };
   if(window.ImageTool) t.image = { class:ImageTool, config:{
@@ -1615,7 +1638,126 @@ function editorTools(){
   if(window.AttachesTool) t.attaches = { class:AttachesTool, config:{
     uploader:{ uploadByFile:uploadFile }, types:'*/*', buttonText:'📎 파일 선택 (50MB까지)', errorMessage:'파일을 올리지 못했어요' } };   // types 기본값 '*'는 올바른 accept 값이 아님
   t.drawing = DrawingTool;
+  t.fontSize = FmtSizeTool; t.textColor = FmtColorTool; t.underline = UnderlineTool; t.strike = StrikeTool;
   return t;
+}
+const INLINE_ORDER = ['fontSize','bold','italic','underline','strike','textColor','marker','link'];
+
+// ---------- ✍️ 글자 꾸미기: 크기·색·밑줄·취소선 ----------
+const FONT_SIZES = [['fs-s','작게'],['','보통'],['fs-l','크게'],['fs-xl','아주 크게'],['fs-xxl','제일 크게']];
+let fmtRange = null, lastEdRange = null;
+function editorRange(){
+  const sel = getSelection(), ed = document.getElementById('editor');
+  if(!sel.rangeCount || !ed) return null;
+  const r = sel.getRangeAt(0);
+  return (!r.collapsed && ed.contains(r.commonAncestorContainer)) ? r : null;
+}
+document.addEventListener('selectionchange', ()=>{ const r = editorRange(); if(r) lastEdRange = r.cloneRange(); });   // 휴대폰: 버튼을 누르면 선택이 풀려도 기억해 둔 범위 사용
+function pickRange(){
+  const r = editorRange() || (lastEdRange && document.getElementById('editor') && document.getElementById('editor').contains(lastEdRange.commonAncestorContainer) ? lastEdRange : null);
+  if(!r){ toast('꾸밀 글자를 먼저 드래그해서 선택해 주세요'); return null; }
+  const blk = n => (n.nodeType===1 ? n : n.parentElement).closest('.ce-block');
+  if(blk(r.startContainer) !== blk(r.endContainer)){ toast('한 줄(블록) 안의 글자만 한 번에 꾸밀 수 있어요'); return null; }
+  return r;
+}
+function unwrapEl(el){ const p = el.parentNode; while(el.firstChild) p.insertBefore(el.firstChild, el); p.removeChild(el); }
+// 선택한 글자에 크기(kind='size', value=클래스) 또는 색(kind='color', value=색 코드)을 씌움. value가 ''면 그 서식을 지움
+// 선택이 기존 서식(span) 안에 있으면, 그 span을 '앞 / 선택 / 뒤'로 나눠 선택 부분만 떼어 냄 → 겹겹이 쌓이지 않고 지우기도 됨
+const isFmtSpan = el => el && el.tagName==='SPAN' && (/\bfs-/.test(el.className) || el.style.color);
+function liftOut(range){
+  let el = range.commonAncestorContainer; if(el.nodeType===3) el = el.parentElement;
+  while(isFmtSpan(el)){
+    const parent = el.parentNode;
+    const rb = document.createRange(); rb.setStart(el, 0); rb.setEnd(range.startContainer, range.startOffset);
+    const ra = document.createRange(); ra.setStart(range.endContainer, range.endOffset); ra.setEnd(el, el.childNodes.length);
+    const before = rb.extractContents(), after = ra.extractContents();
+    if(before.textContent){ const b = el.cloneNode(false); b.appendChild(before); parent.insertBefore(b, el); }
+    if(after.textContent){ const a = el.cloneNode(false); a.appendChild(after); parent.insertBefore(a, el.nextSibling); }
+    range.selectNode(el);
+    el = parent.nodeType===1 ? parent : null;
+  }
+}
+function styleRange(range, kind, value){
+  liftOut(range);
+  const frag = range.extractContents();
+  frag.querySelectorAll('span').forEach(sp=>{
+    if(kind==='size' || kind==='clear') sp.className = sp.className.replace(/\bfs-\S+/g, '').trim();
+    if(kind==='color' || kind==='clear') sp.style.color = '';
+    if(!sp.className) sp.removeAttribute('class');
+    if(!sp.getAttribute('style')) sp.removeAttribute('style');
+    if(!sp.attributes.length) unwrapEl(sp);
+  });
+  let node = frag, first = frag.firstChild, last = frag.lastChild;
+  if(value){
+    const sp = document.createElement('span');
+    if(kind==='size') sp.className = value; else sp.style.color = value;
+    sp.appendChild(frag); node = first = last = sp;
+  }
+  range.insertNode(node);
+  if(first){ const nr = document.createRange(); nr.setStartBefore(first); nr.setEndAfter(last); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(nr); lastEdRange = nr.cloneRange(); }
+}
+function wrapMark(range){
+  const m = document.createElement('mark'); m.className = 'cdx-marker';
+  m.appendChild(range.extractContents()); range.insertNode(m);
+}
+function openFmtPop(anchor, kind){
+  popTarget = { fmt:kind };
+  pop.innerHTML = kind==='size'
+    ? FONT_SIZES.map(([c,n])=>`<button class="fs-opt" data-fs="${c}"><span class="${c}" style="${c?'':'font-size:1em'}">${n}</span></button>`).join('')
+    : `<div class="fc-grid">${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button class="sw" data-fcol="${c}" style="--ec:${c};background:${c}" title="${n}"></button>`).join('')}</div>
+       <button class="fs-opt" data-fcol="">기본 글자색</button>`;
+  pop.style.gridTemplateColumns = kind==='size' ? '1fr' : 'auto';
+  pop.querySelectorAll('.fs-opt .fs-s,.fs-opt .fs-l,.fs-opt .fs-xl,.fs-opt .fs-xxl').forEach(x=>x.style.fontSize = {['fs-s']:'.85em',['fs-l']:'1.2em',['fs-xl']:'1.45em',['fs-xxl']:'1.7em'}[x.className]);
+  placePop(anchor);
+}
+function applyFmt(kind, anchorEl){
+  const r = pickRange(); if(!r) return;
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  if(kind==='size' || kind==='color'){ fmtRange = r.cloneRange(); return openFmtPop(anchorEl || { getBoundingClientRect:()=>r.getBoundingClientRect() }, kind); }
+  if(kind==='bold') document.execCommand('bold');
+  if(kind==='italic') document.execCommand('italic');
+  if(kind==='underline') document.execCommand('underline');
+  if(kind==='strike') document.execCommand('strikeThrough');
+  if(kind==='mark') wrapMark(r);
+  if(kind==='clear') styleRange(r, 'clear', '');
+}
+// Editor.js 인라인 도구 (글자를 선택하면 뜨는 막대)
+function inlineBtn(api, html, title){ const b = document.createElement('button'); b.type = 'button'; b.className = api.styles.inlineToolButton; b.innerHTML = html; b.title = title; return b; }
+class FmtSizeTool {
+  static get isInline(){ return true; }
+  static get title(){ return '글자 크기'; }
+  static get sanitize(){ return { span:{ class:true, style:true } }; }
+  constructor({ api }){ this.api = api; }
+  render(){ return this.btn = inlineBtn(this.api, '<span style="font-weight:700;font-size:13px">가<span style="font-size:9px">↕</span></span>', '글자 크기'); }
+  surround(range){ fmtRange = range.cloneRange(); const rect = this.btn.getBoundingClientRect(); openFmtPop({ getBoundingClientRect:()=>rect }, 'size'); }
+  checkState(){ return false; }
+}
+class FmtColorTool {
+  static get isInline(){ return true; }
+  static get title(){ return '글자 색'; }
+  static get sanitize(){ return { span:{ class:true, style:true } }; }
+  constructor({ api }){ this.api = api; }
+  render(){ return this.btn = inlineBtn(this.api, '<span style="font-weight:700;font-size:13px;border-bottom:3px solid #e5484d;line-height:1">A</span>', '글자 색'); }
+  surround(range){ fmtRange = range.cloneRange(); const rect = this.btn.getBoundingClientRect(); openFmtPop({ getBoundingClientRect:()=>rect }, 'color'); }
+  checkState(){ return false; }
+}
+class UnderlineTool {
+  static get isInline(){ return true; }
+  static get title(){ return '밑줄'; }
+  static get sanitize(){ return { u:{} }; }
+  constructor({ api }){ this.api = api; }
+  render(){ return this.btn = inlineBtn(this.api, '<u style="font-weight:700">U</u>', '밑줄'); }
+  surround(){ document.execCommand('underline'); }
+  checkState(){ const on = document.queryCommandState('underline'); this.btn.classList.toggle(this.api.styles.inlineToolButtonActive, on); return on; }
+}
+class StrikeTool {
+  static get isInline(){ return true; }
+  static get title(){ return '취소선'; }
+  static get sanitize(){ return { s:{}, strike:{} }; }
+  constructor({ api }){ this.api = api; }
+  render(){ return this.btn = inlineBtn(this.api, '<s style="font-weight:700">S</s>', '취소선'); }
+  surround(){ document.execCommand('strikeThrough'); }
+  checkState(){ const on = document.queryCommandState('strikeThrough'); this.btn.classList.toggle(this.api.styles.inlineToolButtonActive, on); return on; }
 }
 
 // ---------- 이미지·파일: Supabase Storage(비공개)에 올리고, 열 때마다 임시 주소를 새로 받음 ----------
@@ -1778,7 +1920,7 @@ function createEditor(pg){
   if(main.dataset.key !== myKey || editor) return;        // 그새 다른 페이지로 이동했으면 취소
   holder.innerHTML = '';
   editor = new EditorJS({
-    holder, data, tools:editorTools(), i18n:EDITOR_I18N, minHeight:160,
+    holder, data, tools:editorTools(), i18n:EDITOR_I18N, minHeight:160, inlineToolbar:INLINE_ORDER,
     placeholder:"여기에 메모를 적으세요. 왼쪽 ＋ 버튼(또는 빈 줄에서 Tab)으로 체크리스트 · 표 · 제목 · 목록을 넣을 수 있어요.",
     onChange:()=>{ pageDirty = true; clearTimeout(pageSaveTimer); pageSaveTimer = setTimeout(savePage, 800); updatePageMeta(); }
   });
@@ -1829,9 +1971,22 @@ function renderSectionPage(){
         <article class="pview">${pg ? `
           <input type="text" id="ptitle" class="ptitle" placeholder="제목 없음" value="${esc(pg.title)}">
           <div class="pmeta" id="pmeta"></div>
-          <div class="ebar"><span class="lab">빠른 이모지</span>
+          <div class="ebar">
+            <div class="fmtbar" title="글자를 드래그해서 선택한 뒤 누르세요">
+              <span class="lab">글자</span>
+              <button data-fmt="size" title="글자 크기">가<small style="font-size:10px">↕</small> 크기 ▾</button>
+              <button data-fmt="color" title="글자 색">🎨 색 ▾</button>
+              <span class="sep"></span>
+              <button data-fmt="bold" title="굵게 (Ctrl+B)"><b>B</b></button>
+              <button data-fmt="italic" title="기울임 (Ctrl+I)"><i>I</i></button>
+              <button data-fmt="underline" title="밑줄"><u>U</u></button>
+              <button data-fmt="strike" title="취소선"><s>S</s></button>
+              <button data-fmt="mark" title="형광펜"><mark style="background:#fff3a3;color:#222;padding:0 3px">형광</mark></button>
+              <button data-fmt="clear" title="크기·색 서식 지우기">↺ 지우기</button>
+            </div>
+            <span class="lab">빠른 이모지</span>
             ${EMOJIS.map(x=>`<button data-ins="${x.e}" title="${x.n} — 커서 위치에 넣기">${x.e}</button>`).join('')}
-            <span class="tip">＋ 버튼 → 체크리스트 · 표 · 이미지 · 파일 · 그림 그리기 · 제목 · 목록 / 이미지는 Ctrl+V로 바로 붙여넣기</span></div>
+            <span class="tip">글자를 선택하면 꾸미기 막대가 떠요 · ＋ 버튼 → 체크리스트 · 표 · 이미지 · 파일 · 그림 · 제목</span></div>
           <div id="editor" class="editor"></div>`
           : `<div class="placeholder" style="border:0"><div class="big">📝</div>이 섹션에 아직 페이지가 없어요.<br><br>
               <button class="btn primary" id="padd2">＋ 첫 페이지 만들기</button></div>`}
@@ -2513,6 +2668,8 @@ function onSectionClick(e){
 }
 // 빠른 이모지: 편집기 커서 위치에 넣기 (클릭해도 커서가 움직이지 않게 mousedown에서 처리)
 main.addEventListener('mousedown', e=>{
+  const fb = e.target.closest('[data-fmt]');
+  if(fb){ e.preventDefault(); return applyFmt(fb.dataset.fmt, fb); }
   const b = e.target.closest('[data-ins]'); if(!b) return;
   e.preventDefault();
   const sel = getSelection();
@@ -2545,7 +2702,11 @@ function addBoardCheck(){
   inp.value = ''; render(); document.getElementById('bcadd').focus();
 }
 main.addEventListener('keydown', e=>{
-  const el = e.target, enter = e.key==='Enter' && !e.isComposing;
+  const el = e.target, enter = e.key==='Enter' && !e.isComposing && !e.shiftKey && !e.altKey;
+  if(el.tagName==='TEXTAREA' && el.classList.contains('ml') && e.key==='Enter'){
+    if(e.altKey && !e.isComposing){ e.preventDefault(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input', { bubbles:true })); return; }
+    if(enter) e.preventDefault();          // Enter만 누르면 줄바꿈 대신 등록
+  }
   if(el.classList.contains('add-in')){
     if(enter){ const v = el.value.trim(); if(v) Todos.add(el.dataset.date, v); render(); }
     else if(e.key==='Escape'){ view.adding=null; render(); }
@@ -2591,6 +2752,7 @@ function flushMemo(){
   sync(sb.from('todos').update({memo:t.memo}).eq('id', t.id));
 }
 main.addEventListener('input', e=>{
+  if(e.target.tagName==='TEXTAREA' && e.target.classList.contains('ml')) growMl(e.target);
   if(e.target.id==='rf-text' && view.recForm){ view.recForm.text = e.target.value; return; }
   if(e.target.id==='ptitle'){
     const pg = state.pages.find(p=>p.id===view.pageId); if(!pg) return;
@@ -2707,6 +2869,13 @@ function placePop(btn){
   pop.style.top  = (r.bottom + ph + 8 > innerHeight ? r.top - ph - 4 : r.bottom + 4) + 'px';
 }
 pop.addEventListener('click', e=>{
+  const fo = e.target.closest('[data-fs],[data-fcol]');
+  if(fo && popTarget && popTarget.fmt && fmtRange){
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(fmtRange);
+    if(fo.dataset.fs !== undefined) styleRange(fmtRange, 'size', fo.dataset.fs);
+    else styleRange(fmtRange, 'color', fo.dataset.fcol);
+    fmtRange = null; pop.hidden = true; popTarget = null; return;
+  }
   const cb = e.target.closest('[data-tc]');
   if(cb && popTarget && popTarget.id){                 // 할 일 색
     const t = findTodo(popTarget.date, popTarget.id);
@@ -2724,7 +2893,8 @@ pop.addEventListener('click', e=>{
   if(t) Todos.update(t, {emoji:b.dataset.e});
   pop.hidden = true; popTarget=null; render();
 });
-document.addEventListener('mousedown', e=>{ if(!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; popTarget=null; } });
+document.addEventListener('mousedown', e=>{ if(!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-fmt]')) { pop.hidden = true; popTarget=null; } });
+pop.addEventListener('mousedown', e=>{ if(popTarget && popTarget.fmt) e.preventDefault(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') pop.hidden = true; });
 
 /* =================== 새 버전 자동 적용 ===================
