@@ -205,6 +205,10 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .sync.err{color:var(--sun)}
 .upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;background:var(--accent);color:#fff;border-radius:22px;padding:8px 10px 8px 16px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow);max-width:calc(100vw - 20px)}
 .upd button{background:#fff;color:var(--accent);border-radius:16px;padding:4px 12px;font-weight:700;white-space:nowrap}
+.sort-ghost{opacity:.35}
+.sort-chosen{background:var(--accent-soft)!important;box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:6px}
+.sort-drag{opacity:.95}
+[data-sort] > *{-webkit-touch-callout:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;box-shadow:var(--shadow);z-index:60;max-width:90vw}
 /* ---------- 5단계: 카드 머리 / 게시판 / 팝업 ---------- */
 .bottom{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
@@ -592,6 +596,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/image@2.10.3/dist/image.umd.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@editorjs/attaches@1.3.2/dist/attaches.umd.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/editorjs-undo@2.0.28/dist/bundle.js"></script>
+<!-- 꾹 눌러 끌어서 순서 바꾸기 -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gate-card"><div class="gate-logo">📒 업무노트</div><div class="loading">불러오는 중…</div></div></div>
@@ -627,7 +633,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-9';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-10';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -867,10 +873,10 @@ async function reloadAll(){
 async function loadSections(){
   const { data, error } = await sb.from('sections').select('id,name,emoji,position').order('position').order('created_at');
   if(error) return reportError(error);
-  state.sections = data;
+  state.sections = data.sort((a,b)=>(a.position||0)-(b.position||0));     // 서버 정렬과 상관없이 순서 보장
 }
 async function loadChecks(){
-  const { data, error } = await sb.from('checklists').select('id,date,text,done,done_at,created_at').order('date').order('created_at');
+  const { data, error } = await sb.from('checklists').select('id,date,text,done,done_at,position,created_at').order('position').order('date').order('created_at');
   if(error) return reportError(error);
   state.checks = data.map(r=>({...r, created:Date.parse(r.created_at)}));
 }
@@ -984,9 +990,9 @@ const Todos = {
 // --- 체크리스트 ---
 const Checks = {
   add(text, date){
-    const c = { id:newId(), text, date, done:false, done_at:null, created:Date.now() };
+    const c = { id:newId(), text, date, done:false, done_at:null, position:Math.max(-1, ...state.checks.map(x=>x.position||0))+1, created:Date.now() };
     state.checks.push(c);
-    sync(sb.from('checklists').insert({ id:c.id, text, date }));
+    sync(sb.from('checklists').insert({ id:c.id, text, date, position:c.position }));
   },
   toggle(c){
     c.done = !c.done; c.done_at = c.done ? new Date().toISOString() : null;
@@ -1182,8 +1188,38 @@ function sorted(list){
     (a.done-b.done) || ((EMO_RANK[a.emoji]??99)-(EMO_RANK[b.emoji]??99)) || (a.created-b.created));
 }
 function findTodo(date,id){ return (state.todos[date]||[]).find(t=>t.id===id); }
-const openChecks = () => state.checks.filter(c=>!c.done).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:a.created-b.created));
+const openChecks = () => state.checks.filter(c=>!c.done).sort((a,b)=>((a.position||0)-(b.position||0)) || (a.date<b.date?-1:a.date>b.date?1:a.created-b.created));
 const openRoutines = date => routinesSorted().filter(r=>!Routines.isDone(r, date));
+
+/* =================== 꾹 눌러 끌어서 순서 바꾸기 (SortableJS) =================== */
+let sortables = [];
+const sortId = el => el.dataset.sec || el.dataset.pid || el.dataset.rid || el.dataset.ckid || el.dataset.recid;
+function initSortables(){
+  sortables.forEach(x=>{ try{ x.destroy(); }catch(e){} }); sortables = [];
+  if(!window.Sortable) return;
+  document.querySelectorAll('[data-sort]').forEach(el=>{
+    sortables.push(Sortable.create(el, {
+      animation:150, delay:280, delayOnTouchOnly:false, touchStartThreshold:6, forceFallback:true, fallbackOnBody:true,
+      filter:'input,textarea,select,.del,.act,.ord,.x', preventOnFilter:false,
+      ghostClass:'sort-ghost', chosenClass:'sort-chosen', dragClass:'sort-drag',
+      onEnd:ev=>{ if(ev.oldIndex!==ev.newIndex) applyOrder(el.dataset.sort, [...el.children].map(sortId).filter(Boolean)); }
+    }));
+  });
+}
+// 보이는 항목(ids)의 새 순서를 전체 목록에 반영: 보이는 항목들이 차지하던 자리끼리만 바꿈
+function applyOrder(kind, ids){
+  const table = { sections:'sections', pages:'pages', routines:'routines', checks:'checklists', recurring:'recurring' }[kind];
+  const list = kind==='sections' ? [...state.sections].sort((a,b)=>(a.position||0)-(b.position||0))
+             : kind==='pages' ? pagesOf(view.sectionId) : kind==='routines' ? routinesSorted()
+             : kind==='recurring' ? recurringSorted() : openChecks();
+  const want = new Set(ids), byId = Object.fromEntries(list.map(x=>[x.id, x])), slots = [];
+  list.forEach((x,i)=>{ if(want.has(x.id)) slots.push(i); });
+  const next = list.slice(); slots.forEach((slot,k)=>{ if(byId[ids[k]]) next[slot] = byId[ids[k]]; });
+  const changed = []; next.forEach((x,i)=>{ if(x.position!==i){ x.position = i; changed.push(x); } });
+  if(kind==='sections') state.sections.sort((a,b)=>a.position-b.position);
+  if(changed.length) sync(all(changed.map(x=>sb.from(table).update({ position:x.position }).eq('id', x.id))));
+  render();
+}
 
 function render(){
   if(!user) return;
@@ -1206,6 +1242,7 @@ function render(){
   const focusEl = main.querySelector('.add-in, .edit-in');
   if(focusEl){ focusEl.focus(); if(focusEl.classList.contains('edit-in')) focusEl.select(); }
   if(!modal.hidden) renderBrief();
+  initSortables();
 }
 
 const PAGE_TITLES = { calendar:'📅 달력', routine:'☀️ 아침 루틴', checks:'✅ 체크리스트', fixed:'🔁 고정업무', fun:'🚬 연기로 날리기' };
@@ -1243,7 +1280,7 @@ function renderSide(){
     </div>
     <div class="nav-group">
       <div class="nav-title">내 섹션 <button id="addSec" title="섹션 추가">＋</button></div>
-      ${secs}
+      <div data-sort="sections">${secs}</div>
       <div id="secInput"></div>
     </div>
     <div class="nav-group">
@@ -1258,6 +1295,7 @@ function renderSide(){
       <div class="row" style="font-size:10.5px;opacity:.7">버전 ${APP_VERSION}</div>
     </div>`;
   updateSync();
+  if(sortables.length) initSortables();     // 사이드바만 다시 그렸을 때도 끌기 유지
 }
 
 function todoRowCell(t, ds){
@@ -1328,7 +1366,7 @@ function renderCalendar(){
       ${rs.length ? `<div class="sub">${rs.length-rOpen.length}/${rs.length} 완료 · 체크하면 목록에서 사라져요</div>
         <div class="bar"><i style="width:${rPct}%"></i></div>` : ''}
       ${!rs.length ? '<div class="empty-msg">아침 루틴 게시판에서 매일 할 항목을 추가하세요.</div>'
-        : rOpen.length ? `<ul class="clist scroll-list">${rOpen.map(r=>`
+        : rOpen.length ? `<ul class="clist scroll-list" data-sort="routines">${rOpen.map(r=>`
             <li class="citem" data-rid="${r.id}"><input type="checkbox" data-ract="toggle">
               <span class="txt" style="cursor:default">${esc(r.text)}</span></li>`).join('')}</ul>`
         : '<div class="done-msg">오늘 루틴 완료! 🎉</div>'}
@@ -1341,7 +1379,7 @@ function renderCalendar(){
       <div class="card-head"><h2>✅ 체크리스트 <span class="muted">미처리 ${oc.length}</span></h2>
         <button class="link" data-nav="checks">게시판 →</button></div>
       <div class="sub">체크하면 완료 처리되어 목록에서 사라져요 (게시판에서 다시 볼 수 있어요)</div>
-      ${oc.length ? `<ul class="clist scroll-list">${oc.map(c=>`
+      ${oc.length ? `<ul class="clist scroll-list" data-sort="checks">${oc.map(c=>`
           <li class="citem" data-ckid="${c.id}"><input type="checkbox" data-ckact="toggle">
             <span class="txt" style="cursor:default">${esc(c.text)}</span>
             <span class="chip ${c.date<today?'late':''}">${c.date<today?'지남 · ':''}${short(c.date)}</span></li>`).join('')}</ul>`
@@ -1468,7 +1506,7 @@ function renderRoutineBoard(){
       <section class="card">
         <div class="card-head"><h2>오늘 <span class="muted">${short(today)} · ${done}/${rs.length} 완료</span></h2></div>
         <div class="bar" style="margin-top:8px"><i style="width:${rs.length?Math.round(done/rs.length*100):0}%"></i></div>
-        ${rs.length ? rows : '<div class="empty-msg">아직 루틴이 없어요. 예: 메일함 확인, 일정 확인, 어제 미처리 건 확인</div>'}
+        ${rs.length ? `<div data-sort="routines">${rows}</div>` : '<div class="empty-msg">아직 루틴이 없어요. 예: 메일함 확인, 일정 확인, 어제 미처리 건 확인</div>'}
         <div class="addrow" style="margin-top:10px"><textarea rows="1" class="ml" id="radd" placeholder="＋ 루틴 항목 추가 (Enter · 줄바꿈은 Shift+Enter)"></textarea></div>
       </section>
       ${hist}
@@ -1508,7 +1546,7 @@ function renderCheckBoard(){
           <span class="spacer"></span>
           ${view.checkTab==='done' && doneL.length ? '<button class="link" id="clearDone">완료 항목 모두 삭제</button>' : ''}
         </div>
-        ${list.length ? rows : `<div class="empty-msg">${view.checkTab==='open'?'처리할 항목이 없어요 👍':'항목이 없어요.'}</div>`}
+        ${list.length ? (view.checkTab==='open' ? `<div data-sort="checks">${rows}</div>` : rows) : `<div class="empty-msg">${view.checkTab==='open'?'처리할 항목이 없어요 👍':'항목이 없어요.'}</div>`}
       </section>
     </div>`;
 }
@@ -1602,7 +1640,7 @@ function renderRecurringBoard(){
       </section>
       <section class="card">
         <h2>등록된 고정업무 <span class="muted">${list.length}개</span></h2>
-        ${list.length ? rows : '<div class="empty-msg">아직 없어요. 예: 매주 월요일 주간보고, 매월 25일 급여 정산(휴일이면 앞당김)</div>'}
+        ${list.length ? `<div data-sort="recurring">${rows}</div>` : '<div class="empty-msg">아직 없어요. 예: 매주 월요일 주간보고, 매월 25일 급여 정산(휴일이면 앞당김)</div>'}
       </section>
     </div>`;
 }
@@ -1985,7 +2023,7 @@ function renderSectionPage(){
         <input type="text" id="secName2" class="sec-name" value="${esc(s.name)}" title="섹션 이름 (클릭하여 수정)">
       </div>
       <div class="sec-wrap">
-        <aside class="plist"><div id="plist"></div><button class="btn padd" id="padd">＋ 새 페이지</button></aside>
+        <aside class="plist"><div id="plist" data-sort="pages"></div><button class="btn padd" id="padd">＋ 새 페이지</button></aside>
         <article class="pview">${pg ? `
           <div class="phead">
           <input type="text" id="ptitle" class="ptitle" placeholder="제목 없음" value="${esc(pg.title)}">

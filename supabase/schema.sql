@@ -43,6 +43,8 @@ create index if not exists sections_user_idx on public.sections (user_id);
 
 -- 체크리스트 완료 시각 (게시판의 '완료일' 표시용)
 alter table public.checklists add column if not exists done_at timestamptz;
+-- 체크리스트 순서 (꾹 눌러 끌어서 바꾸기)
+alter table public.checklists add column if not exists position integer not null default 0;
 
 -- ---------- 아침 루틴 항목 ----------
 create table if not exists public.routines (
