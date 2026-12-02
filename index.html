@@ -193,6 +193,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .side-foot .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .side-foot .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sync.err{color:var(--sun)}
+.upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;background:var(--accent);color:#fff;border-radius:22px;padding:8px 10px 8px 16px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:var(--shadow);max-width:calc(100vw - 20px)}
+.upd button{background:#fff;color:var(--accent);border-radius:16px;padding:4px 12px;font-weight:700;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;box-shadow:var(--shadow);z-index:60;max-width:90vw}
 /* ---------- 5단계: 카드 머리 / 게시판 / 팝업 ---------- */
 .bottom{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
@@ -582,7 +584,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-5';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-6';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -2702,6 +2704,37 @@ pop.addEventListener('click', e=>{
 });
 document.addEventListener('mousedown', e=>{ if(!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; popTarget=null; } });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') pop.hidden = true; });
+
+/* =================== 새 버전 자동 적용 ===================
+   GitHub Pages·브라우저가 예전 화면을 기억(캐시)해도, 사이트 파일을 직접 확인해서
+   새 버전이 있으면 캐시를 거치지 않는 주소(?v=버전)로 다시 불러옵니다. */
+let updShown = false;
+async function checkUpdate(){
+  let latest;
+  try{
+    const res = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
+    if(!res.ok) return;
+    const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    latest = m && m[1];
+  }catch(e){ return; }
+  if(!latest || latest === APP_VERSION) return;
+  const go = ()=>{ try{ sessionStorage.setItem('worknote.updTried', latest); }catch(e){}
+                   location.replace(location.pathname + '?v=' + encodeURIComponent(latest)); };
+  let tried = null; try{ tried = sessionStorage.getItem('worknote.updTried'); }catch(e){}
+  const a = document.activeElement;
+  const busy = pending || pageDirty || memoItem || (evModal && !evModal.hidden)
+            || (a && (a.tagName==='TEXTAREA' || (a.tagName==='INPUT' && a.value) || a.isContentEditable));
+  if(!busy && tried !== latest) return go();          // 같은 버전으로 두 번 자동 새로고침하지 않음 (무한 반복 방지)
+  if(updShown) return; updShown = true;                                   // 작업 중이면 버튼으로 알림
+  const b = document.createElement('div'); b.className = 'upd';
+  b.innerHTML = `<span>새 버전(${esc(latest)})이 있어요</span><button type="button">적용</button>`;
+  b.querySelector('button').onclick = ()=>{ flushMemo(); savePage(); setTimeout(go, 400); };
+  document.body.appendChild(b);
+}
+if(/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);   // 주소창 정리
+setTimeout(checkUpdate, 1500);
+setInterval(checkUpdate, 10*60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkUpdate(); });
 
 boot();
 </script>
