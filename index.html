@@ -451,6 +451,11 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .draw-bar .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
 .draw-canvas{display:block;width:100%;background:#fff;touch-action:none;cursor:crosshair}
 .editor .image-tool__image-picture{max-width:100%}
+.editor .imgsz .image-tool__image{position:relative;width:var(--imgw,100%);max-width:100%}
+.editor .imgsz .image-tool__image-picture{width:100%}
+.editor .imgh{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:4px;background:var(--accent);border:2px solid var(--panel);cursor:nwse-resize;touch-action:none;opacity:0;transition:opacity .15s;z-index:2}
+.editor .imgsz:hover .imgh,.editor .imgsz:focus-within .imgh{opacity:1}
+@media (hover:none){ .editor .imgh{opacity:1;width:22px;height:22px;right:-9px;bottom:-9px} }
 .editor .cdx-attaches{background:var(--bg);border-color:var(--line)}
 .editor .cdx-attaches__title{color:var(--text)}
 
@@ -633,7 +638,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-10';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-11';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -1659,7 +1664,7 @@ const EDITOR_I18N = { messages:{
     Image:'이미지', Attachment:'파일 첨부', '글자 크기':'글자 크기', '글자 색':'글자 색', '밑줄':'밑줄', '취소선':'취소선' },
   tools:{
     link:{ 'Add a link':'링크 주소 입력' },
-    image:{ Caption:'사진 설명', 'Select an Image':'이미지 선택', 'With border':'테두리', 'Stretch image':'가로 꽉 채우기', 'With background':'배경' },
+    image:{ Caption:'사진 설명', 'Select an Image':'이미지 선택', 'With border':'테두리', 'With caption':'사진 설명 넣기', 'Stretch image':'가로 꽉 채우기', 'With background':'배경' },
     header:{ 'Heading 2':'제목 2', 'Heading 3':'제목 3' },
     list:{ Unordered:'글머리', Ordered:'번호', Checklist:'체크리스트', 'Start with':'시작 번호', 'Counter type':'번호 형식' },
     table:{ 'With headings':'머리글 행 사용', 'Without headings':'머리글 행 없음', 'Add column to left':'왼쪽에 열 추가',
@@ -1686,7 +1691,8 @@ function editorTools(){
   if(window.ImageTool) t.image = { class:ImageTool, config:{
     uploader:{ uploadByFile:uploadFile, uploadByUrl:url=>Promise.resolve({ success:1, file:{ url } }) },
     captionPlaceholder:'사진 설명 (선택)', buttonContent:'🖼️ 이미지 선택 — 또는 Ctrl+V로 붙여넣기 / 끌어다 놓기',
-    features:{ border:true, caption:'optional', stretch:true, background:false } } };
+    features:{ border:true, caption:'optional', stretch:false, background:false } }, tunes:['imageSize'] };
+  t.imageSize = ImageSizeTune;
   if(window.AttachesTool) t.attaches = { class:AttachesTool, config:{
     uploader:{ uploadByFile:uploadFile }, types:'*/*', buttonText:'📎 파일 선택 (50MB까지)', errorMessage:'파일을 올리지 못했어요' } };   // types 기본값 '*'는 올바른 accept 값이 아님
   t.drawing = DrawingTool;
@@ -1697,7 +1703,11 @@ const INLINE_ORDER = ['fontSize','bold','italic','underline','strike','textColor
 
 // ---------- ✍️ 글자 꾸미기: 크기·색·밑줄·취소선 ----------
 const FONT_SIZES = [['fs-s','작게'],['','보통'],['fs-l','크게'],['fs-xl','아주 크게'],['fs-xxl','제일 크게']];
-let fmtRange = null, lastEdRange = null;
+let fmtRanges = null, lastEdRange = null, selBlocksSnap = [];
+// 막대 버튼을 누르는 순간 편집기가 블록 선택(보라색)을 풀 수 있어서, 누르기 직전에 선택된 블록을 기억
+const snapSelBlocks = e=>{ if(e.target.closest && e.target.closest('[data-fmt]')) selBlocksSnap = [...document.querySelectorAll('#editor .ce-block--selected')]; };
+document.addEventListener('mousedown', snapSelBlocks, true);
+document.addEventListener('touchstart', snapSelBlocks, { capture:true, passive:true });
 function editorRange(){
   const sel = getSelection(), ed = document.getElementById('editor');
   if(!sel.rangeCount || !ed) return null;
@@ -1705,12 +1715,34 @@ function editorRange(){
   return (!r.collapsed && ed.contains(r.commonAncestorContainer)) ? r : null;
 }
 document.addEventListener('selectionchange', ()=>{ const r = editorRange(); if(r) lastEdRange = r.cloneRange(); });   // 휴대폰: 버튼을 누르면 선택이 풀려도 기억해 둔 범위 사용
-function pickRange(){
-  const r = editorRange() || (lastEdRange && document.getElementById('editor') && document.getElementById('editor').contains(lastEdRange.commonAncestorContainer) ? lastEdRange : null);
+// 블록 안에서 글을 쓰는 칸들 (문단·제목·목록 항목·표 칸 등). 안쪽에 또 있는 칸은 제외
+function editables(block){
+  const all = [...block.querySelectorAll('[contenteditable="true"]')];
+  return all.filter(el=>!all.some(o=>o!==el && o.contains(el)));
+}
+// 꾸밀 범위들: ① 블록 단위로 선택된 줄(보라색) → 줄 전체, ② 여러 줄에 걸친 선택 → 줄마다 선택된 부분, ③ 한 줄 안 선택
+function pickRanges(){
+  const ed = document.getElementById('editor'); if(!ed) return null;
+  const selected = [...ed.querySelectorAll('.ce-block--selected')].length ? [...ed.querySelectorAll('.ce-block--selected')] : selBlocksSnap.filter(b=>ed.contains(b));
+  selBlocksSnap = [];
+  if(selected.length){
+    const out = selected.flatMap(b=>editables(b).filter(el=>el.textContent).map(el=>{ const r = document.createRange(); r.selectNodeContents(el); return r; }));
+    if(out.length) return out;
+  }
+  const r = editorRange() || (lastEdRange && ed.contains(lastEdRange.commonAncestorContainer) ? lastEdRange : null);
   if(!r){ toast('꾸밀 글자를 먼저 드래그해서 선택해 주세요'); return null; }
   const blk = n => (n.nodeType===1 ? n : n.parentElement).closest('.ce-block');
-  if(blk(r.startContainer) !== blk(r.endContainer)){ toast('한 줄(블록) 안의 글자만 한 번에 꾸밀 수 있어요'); return null; }
-  return r;
+  const b1 = blk(r.startContainer), b2 = blk(r.endContainer);
+  if(b1 === b2) return [r];
+  const blocks = [...ed.querySelectorAll('.ce-block')], out = [];
+  for(const b of blocks.slice(blocks.indexOf(b1), blocks.indexOf(b2)+1)) for(const el of editables(b)){
+    if(!r.intersectsNode(el)) continue;
+    const sub = document.createRange(); sub.selectNodeContents(el);
+    if(el.contains(r.startContainer)) sub.setStart(r.startContainer, r.startOffset);
+    if(el.contains(r.endContainer)) sub.setEnd(r.endContainer, r.endOffset);
+    if(!sub.collapsed) out.push(sub);
+  }
+  return out.length ? out : null;
 }
 function unwrapEl(el){ const p = el.parentNode; while(el.firstChild) p.insertBefore(el.firstChild, el); p.removeChild(el); }
 // 선택한 글자에 크기(kind='size', value=클래스) 또는 색(kind='color', value=색 코드)을 씌움. value가 ''면 그 서식을 지움
@@ -1748,6 +1780,7 @@ function styleRange(range, kind, value){
   range.insertNode(node);
   if(first){ const nr = document.createRange(); nr.setStartBefore(first); nr.setEndAfter(last); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(nr); lastEdRange = nr.cloneRange(); }
 }
+function selectOnly(r){ const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
 function wrapMark(range){
   const m = document.createElement('mark'); m.className = 'cdx-marker';
   m.appendChild(range.extractContents()); range.insertNode(m);
@@ -1764,15 +1797,18 @@ function openFmtPop(anchor, kind){
 }
 function applyFmt(kind, anchorEl){
   if(kind==='undo' || kind==='redo'){ if(undoMgr) undoMgr[kind](); else toast('편집기를 아직 불러오는 중이에요'); return; }
-  const r = pickRange(); if(!r) return;
-  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-  if(kind==='size' || kind==='color'){ fmtRange = r.cloneRange(); return openFmtPop(anchorEl || { getBoundingClientRect:()=>r.getBoundingClientRect() }, kind); }
-  if(kind==='bold') document.execCommand('bold');
-  if(kind==='italic') document.execCommand('italic');
-  if(kind==='underline') document.execCommand('underline');
-  if(kind==='strike') document.execCommand('strikeThrough');
-  if(kind==='mark') wrapMark(r);
-  if(kind==='clear') styleRange(r, 'clear', '');
+  const rs = pickRanges(); if(!rs) return;
+  if(kind==='size' || kind==='color'){
+    fmtRanges = rs.map(r=>r.cloneRange());
+    return openFmtPop(anchorEl || { getBoundingClientRect:()=>rs[0].getBoundingClientRect() }, kind);
+  }
+  const cmd = { bold:'bold', italic:'italic', underline:'underline', strike:'strikeThrough' }[kind];
+  for(const r of rs.slice().reverse()){                 // 뒤에서부터 적용해야 앞쪽 위치가 흔들리지 않음
+    selectOnly(r);
+    if(cmd) document.execCommand(cmd);
+    if(kind==='mark') wrapMark(r);
+    if(kind==='clear') styleRange(r, 'clear', '');
+  }
 }
 // Editor.js 인라인 도구 (글자를 선택하면 뜨는 막대)
 function inlineBtn(api, html, title){ const b = document.createElement('button'); b.type = 'button'; b.className = api.styles.inlineToolButton; b.innerHTML = html; b.title = title; return b; }
@@ -1782,7 +1818,7 @@ class FmtSizeTool {
   static get sanitize(){ return { span:{ class:true, style:true } }; }
   constructor({ api }){ this.api = api; }
   render(){ return this.btn = inlineBtn(this.api, '<span style="font-weight:700;font-size:13px">가<span style="font-size:9px">↕</span></span>', '글자 크기'); }
-  surround(range){ fmtRange = range.cloneRange(); const rect = this.btn.getBoundingClientRect(); openFmtPop({ getBoundingClientRect:()=>rect }, 'size'); }
+  surround(range){ fmtRanges = [range.cloneRange()]; const rect = this.btn.getBoundingClientRect(); openFmtPop({ getBoundingClientRect:()=>rect }, 'size'); }
   checkState(){ return false; }
 }
 class FmtColorTool {
@@ -1791,7 +1827,7 @@ class FmtColorTool {
   static get sanitize(){ return { span:{ class:true, style:true } }; }
   constructor({ api }){ this.api = api; }
   render(){ return this.btn = inlineBtn(this.api, '<span style="font-weight:700;font-size:13px;border-bottom:3px solid #e5484d;line-height:1">A</span>', '글자 색'); }
-  surround(range){ fmtRange = range.cloneRange(); const rect = this.btn.getBoundingClientRect(); openFmtPop({ getBoundingClientRect:()=>rect }, 'color'); }
+  surround(range){ fmtRanges = [range.cloneRange()]; const rect = this.btn.getBoundingClientRect(); openFmtPop({ getBoundingClientRect:()=>rect }, 'color'); }
   checkState(){ return false; }
 }
 class UnderlineTool {
@@ -1811,6 +1847,42 @@ class StrikeTool {
   render(){ return this.btn = inlineBtn(this.api, '<s style="font-weight:700">S</s>', '취소선'); }
   surround(){ document.execCommand('strikeThrough'); }
   checkState(){ const on = document.queryCommandState('strikeThrough'); this.btn.classList.toggle(this.api.styles.inlineToolButtonActive, on); return on; }
+}
+
+// ---------- 🖼️ 이미지 크기: 블록 메뉴(25~100%) + 오른쪽 아래 모서리를 끌어서 조정 ----------
+class ImageSizeTune {
+  static get isTune(){ return true; }
+  constructor({ data, block }){ this.block = block; this.w = (data && data.w) || 100; }
+  wrap(content){
+    const w = this.wrapper = document.createElement('div'); w.className = 'imgsz';
+    w.appendChild(content); this.apply();
+    const addHandle = ()=>{                       // 이미지가 그려지면 모서리 손잡이를 붙임
+      const box = w.querySelector('.image-tool__image');
+      if(!box || box.querySelector('.imgh')) return;
+      const h = document.createElement('span'); h.className = 'imgh'; h.title = '끌어서 크기 조절';
+      h.addEventListener('pointerdown', e=>this.dragStart(e));
+      box.appendChild(h);
+    };
+    w.addEventListener('load', addHandle, true);
+    new MutationObserver(addHandle).observe(w, { childList:true, subtree:true });
+    return w;
+  }
+  apply(){ this.wrapper.style.setProperty('--imgw', this.w + '%'); }
+  dragStart(e){
+    e.preventDefault(); e.stopPropagation();
+    const h = e.currentTarget; h.setPointerCapture(e.pointerId);
+    const left = this.wrapper.getBoundingClientRect().left, full = this.wrapper.clientWidth;
+    const move = ev=>{ this.w = Math.max(10, Math.min(100, Math.round((ev.clientX - left)/full*100))); this.apply(); };
+    const up = ()=>{ h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+                     if(this.block && this.block.dispatchChange) this.block.dispatchChange(); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  }
+  render(){
+    const icon = n => `<svg width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="5" width="${Math.round(16*n/100)}" height="10" rx="1.5" fill="currentColor" opacity=".75"/><rect x="2" y="5" width="16" height="10" rx="1.5" fill="none" stroke="currentColor"/></svg>`;
+    return [25,50,75,100].map(n=>({ icon:icon(n), title:`이미지 크기 ${n}%`, isActive:this.w===n, closeOnActivate:true,
+      onActivate:()=>{ this.w = n; this.apply(); if(this.block && this.block.dispatchChange) this.block.dispatchChange(); } }));
+  }
+  save(){ return { w:this.w }; }
 }
 
 // ---------- 이미지·파일: Supabase Storage(비공개)에 올리고, 열 때마다 임시 주소를 새로 받음 ----------
@@ -2931,11 +3003,13 @@ function placePop(btn){
 }
 pop.addEventListener('click', e=>{
   const fo = e.target.closest('[data-fs],[data-fcol]');
-  if(fo && popTarget && popTarget.fmt && fmtRange){
-    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(fmtRange);
-    if(fo.dataset.fs !== undefined) styleRange(fmtRange, 'size', fo.dataset.fs);
-    else styleRange(fmtRange, 'color', fo.dataset.fcol);
-    fmtRange = null; pop.hidden = true; popTarget = null; return;
+  if(fo && popTarget && popTarget.fmt && fmtRanges){
+    for(const r of fmtRanges.slice().reverse()){
+      selectOnly(r);
+      if(fo.dataset.fs !== undefined) styleRange(r, 'size', fo.dataset.fs);
+      else styleRange(r, 'color', fo.dataset.fcol);
+    }
+    fmtRanges = null; pop.hidden = true; popTarget = null; return;
   }
   const cb = e.target.closest('[data-tc]');
   if(cb && popTarget && popTarget.id){                 // 할 일 색
