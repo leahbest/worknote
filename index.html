@@ -95,11 +95,13 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .todo.tc .txt{font-weight:500}
 .drow.tc{border-left:4px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
 .pop .pop-colors{grid-column:1/-1;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:4px;padding:6px 4px 2px;font-size:12px;color:var(--muted)}
+.pop .pop-colors{display:grid;grid-template-columns:repeat(8,24px);gap:5px;justify-content:start}
+.pop .pop-colors .pc-lab,.pop .pop-colors .nc{grid-column:1/-1;justify-self:start}
 .pop .pop-colors .sw{width:24px;height:24px;padding:0;border-radius:50%;background:var(--ec);border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
 .pop .pop-colors .sw.on{border-color:var(--panel);box-shadow:0 0 0 2px var(--ec)}
 .pop .pop-colors .nc{font-size:11.5px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:12px}
 .color-pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.color-pick .sw{width:26px;height:26px}
+.color-pick .sw{width:24px;height:24px}
 .color-pick .none{font-size:12px;padding:3px 9px;border:1px solid var(--line-strong);border-radius:12px;color:var(--muted)}
 .todo:hover{background:var(--hover)}
 .todo input[type=checkbox]{margin-top:2px;width:13px;height:13px}
@@ -341,10 +343,17 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .cell.dcol{background:color-mix(in srgb,var(--dc) 18%,var(--panel))}
 .cell.dcol.other{background:color-mix(in srgb,var(--dc) 9%,var(--panel))}
 .cell .add.pal{flex:none;padding:3px 5px}
-.daycolors{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px;font-size:12px;color:var(--muted)}
-.daycolors .sw{width:22px;height:22px}
+.dcwrap{margin:2px 0 8px;font-size:12px;color:var(--muted)}
+.dcwrap summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:2px 0;list-style:none}
+.dcwrap summary::-webkit-details-marker{display:none}
+.dcwrap summary::after{content:'▸';font-size:10px}
+.dcwrap[open] summary::after{content:'▾'}
+.dcdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ec)}
+.daycolors{display:grid;grid-template-columns:repeat(12,20px);gap:6px;margin-top:6px;font-size:12px;color:var(--muted)}
+.daycolors .none{grid-column:1/-1;justify-self:start}
+.daycolors .sw{width:20px;height:20px}
 .daycolors .none{font-size:11.5px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:12px;color:var(--muted)}
-.pop .sw{width:26px;height:26px;padding:0;margin:3px;justify-content:center}
+.pop .sw{width:24px;height:24px;padding:0;margin:2px;justify-content:center;border-radius:50%}
 .pop .pal-none{grid-column:1/-1;justify-content:center;color:var(--muted)}
 .cell.hl.other{background:color-mix(in srgb,var(--hl) 7%,var(--panel))}
 .evs{display:flex;flex-direction:column;gap:2px;margin:0 -6px 3px}
@@ -369,7 +378,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .evcard textarea{min-height:64px;resize:vertical}
 .evcard .dates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .evcard input[type=date],.evcard input[type=time]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px}
-.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches{display:grid;grid-template-columns:repeat(8,28px);gap:8px}
 .sw{width:28px;height:28px;border-radius:50%;background:var(--ec);border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
 .sw.on{border-color:var(--panel);box-shadow:0 0 0 2px var(--ec)}
 .evcard .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px}
@@ -584,7 +593,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-6';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-7';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -985,8 +994,15 @@ const Routines = {
   }
 };
 // --- 일정 ---
-const EV_COLORS = { red:['#e5484d','빨강'], orange:['#f76b15','주황'], yellow:['#e2b203','노랑'], green:['#30a46c','초록'],
-                    blue:['#0090ff','파랑'], purple:['#8e4ec6','보라'], gray:['#8b8d98','회색'] };
+// 24색 팔레트 (일정·할 일·고정업무·날짜 칸 공용). 예전 7색 이름(red, orange, yellow, green, blue, purple, gray)은 그대로 유지
+const EV_COLORS = {
+  red:['#e5484d','빨강'],      crimson:['#c62a4f','진홍'],   pink:['#e93d82','분홍'],     coral:['#ff7a59','산호'],
+  orange:['#f76b15','주황'],   amber:['#f5a524','호박'],     yellow:['#e2b203','노랑'],   lime:['#8fc31f','연두'],
+  green:['#30a46c','초록'],    forest:['#2e7d32','숲'],      mint:['#3ecf8e','민트'],     teal:['#12a594','청록'],
+  cyan:['#05a2c2','물빛'],     sky:['#4cb3ff','하늘'],       blue:['#0090ff','파랑'],     indigo:['#3e63dd','남색'],
+  navy:['#24408e','네이비'],   violet:['#6e56cf','제비꽃'],  purple:['#8e4ec6','보라'],   plum:['#ab4aba','자두'],
+  brown:['#a0694b','갈색'],    sand:['#b8936a','모래'],      gray:['#8b8d98','회색'],     charcoal:['#4a4a52','먹색']
+};
 const evColor = c => (EV_COLORS[c] || EV_COLORS.blue)[0];
 const eventsOn = ds => Object.values(state.events).filter(x=>x.start_date <= ds && x.end_date >= ds)
   .sort((a,b)=> ((b.end_date>b.start_date) - (a.end_date>a.start_date)) || a.start_date.localeCompare(b.start_date) || (a.time||'~').localeCompare(b.time||'~') || a.created_at.localeCompare(b.created_at));
@@ -1326,9 +1342,12 @@ function renderCalendar(){
     <section class="card">
       <div class="card-head"><h2>📋 할 일 상세 <span class="muted">${short(sel)}${HOLIDAYS[sel]?' · '+esc(HOLIDAYS[sel]):''}</span></h2>
         <button class="link" data-act2="addev">＋ 일정</button></div>
-      <div class="daycolors">🎨 이 날 칸 색
+      <details class="dcwrap" ${view.dcOpen ? 'open' : ''}>
+        <summary>🎨 이 날 칸 색 ${state.dayColors[sel] ? `<i class="dcdot" style="--ec:${evColor(state.dayColors[sel].color)}"></i>` : '<span class="muted">(없음)</span>'}</summary>
+        <div class="daycolors">
         ${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button type="button" class="sw ${state.dayColors[sel] && state.dayColors[sel].color===k ? 'on' : ''}" data-daycolor="${k}" style="--ec:${c}" title="${n}"></button>`).join('')}
         ${state.dayColors[sel] ? '<button type="button" class="none" data-daycolor="">색 없애기</button>' : ''}</div>
+      </details>
       ${selEvs.length ? `<div class="d-evs">${selEvs.map(x=>`
         <div class="ev" data-evid="${x.id}" style="--ec:${evColor(x.color)}">
           <div style="min-width:0"><div><span class="et">${esc(x.title)}</span></div>${x.memo?`<div class="ev-memo">${esc(x.memo)}</div>`:''}</div>
@@ -2502,6 +2521,9 @@ main.addEventListener('mousedown', e=>{
   document.execCommand('insertText', false, b.dataset.ins);
 });
 
+// '이 날 칸 색' 접기/펼치기 상태 기억 (다시 그려도 유지)
+main.addEventListener('toggle', e=>{ if(e.target.classList && e.target.classList.contains('dcwrap')) view.dcOpen = e.target.open; }, true);
+
 // 더블클릭 = 수정 / 빈 곳 더블클릭 = 할 일 추가
 main.addEventListener('dblclick', e=>{
   if(e.target.dataset.act==='edit'){
@@ -2659,7 +2681,7 @@ function openDayColorPop(btn, date){
   const cur = state.dayColors[date] && state.dayColors[date].color;
   pop.innerHTML = Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button data-e="${k}" class="sw ${cur===k?'on':''}" style="--ec:${c};background:${c}" title="${n}"></button>`).join('')
     + `<button class="pal-none" data-e="">색 없애기</button>`;
-  pop.style.gridTemplateColumns = 'repeat(4,auto)';
+  pop.style.gridTemplateColumns = 'repeat(8,auto)';
   placePop(btn);
 }
 function openSecPop(btn, s){
@@ -2673,7 +2695,7 @@ function openPop(btn, date, id){
   const t0 = findTodo(date,id), cur = t0.emoji, curC = t0.color || '';
   pop.innerHTML = EMOJIS.map(x=>`<button data-e="${x.e}" class="${cur===x.e?'on':''}">${x.e} ${x.n}</button>`).join('')
     + `<button class="none" data-e="">중요도 없음</button>`
-    + `<div class="pop-colors">색 ${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button class="sw ${curC===k?'on':''}" data-tc="${k}" style="--ec:${c}" title="${n}"></button>`).join('')}
+    + `<div class="pop-colors"><span class="pc-lab">색</span>${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button class="sw ${curC===k?'on':''}" data-tc="${k}" style="--ec:${c}" title="${n}"></button>`).join('')}
        ${curC ? '<button class="nc" data-tc="">색 없음</button>' : ''}</div>`;
   pop.style.gridTemplateColumns = '';
   placePop(btn);
@@ -2710,6 +2732,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') pop.hidden = true
    새 버전이 있으면 캐시를 거치지 않는 주소(?v=버전)로 다시 불러옵니다. */
 let updShown = false;
 async function checkUpdate(){
+  if(location.protocol==='file:') return;     // 파일로 직접 열었을 때는 확인할 서버가 없음
   let latest;
   try{
     const res = await fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' });
