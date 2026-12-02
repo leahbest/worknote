@@ -817,7 +817,7 @@ async function loadRoutines(){
 }
 async function loadRecurring(){
   const { data, error } = await sb.from('recurring')
-    .select('id,text,emoji,rule,weekdays,month_day,holiday,start_date,active,position,created_at').order('position').order('created_at');
+    .select('id,text,emoji,rule,weekdays,month_day,month_day_end,holiday,start_date,active,position,created_at').order('position').order('created_at');
   if(error) return reportError(error);
   state.recurring = data;
 }
@@ -834,7 +834,7 @@ async function ensureMonth(y, m, force=false){
   const [s, e] = gridRange(y, m);
   const [t, rl, ev] = await Promise.all([
     sb.from('todos').select(TODO_COLS).gte('date',s).lte('date',e).order('created_at'),
-    sb.from('recurring_logs').select('id,recurring_id,date').gte('date',s).lte('date',e),
+    sb.from('recurring_logs').select('id,recurring_id,date').gte('date',s.slice(0,8)+'01').lte('date',ymd(new Date(+e.slice(0,4), +e.slice(5,7), 0))),
     sb.from('events').select('id,title,start_date,end_date,time,color,highlight,memo,created_at').lte('start_date',e).gte('end_date',s)
   ]);
   fetching.delete(key);
@@ -843,7 +843,7 @@ async function ensureMonth(y, m, force=false){
   for(const x of ev.data) state.events[x.id] = x;
   for(const d in state.todos) if(d >= s && d <= e) delete state.todos[d];
   for(const r of t.data) (state.todos[r.date] ||= []).push({...r, created:Date.parse(r.created_at)});
-  for(const d in state.reclogs) if(d >= s && d <= e) delete state.reclogs[d];
+  for(const d in state.reclogs) if(d >= s.slice(0,8)+'01' && d <= ymd(new Date(+e.slice(0,4), +e.slice(5,7), 0))) delete state.reclogs[d];
   for(const x of rl.data) (state.reclogs[x.date] ||= {})[x.recurring_id] = x.id;
   loaded.add(key);
   if(user && view.page==='calendar') render();
@@ -978,16 +978,36 @@ function nominal(r, ds){                 // 휴일 조정 전, 규칙상 해당�
   if(r.rule==='weekdays') return dow>=1 && dow<=5;
   if(r.rule==='weekly') return (r.weekdays||[]).includes(dow);
   if(r.rule==='monthly'){
-    const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
-    const target = (!r.month_day || r.month_day > last) ? last : r.month_day;
-    return d.getDate()===target;
+    const [a, b] = monthSpan(r, d.getFullYear(), d.getMonth());
+    return d.getDate() >= a && d.getDate() <= b;
   }
   return false;
 }
+// 매월 규칙의 [시작일, 끝일] (그 달 기준). 0 = 말일, 끝일이 없으면 하루짜리
+function monthSpan(r, y, m){
+  const last = new Date(y, m+1, 0).getDate();
+  const a = (!r.month_day || r.month_day > last) ? last : r.month_day;
+  if(r.month_day_end==null) return [a, a];
+  const b = (r.month_day_end===0 || r.month_day_end > last) ? last : r.month_day_end;
+  return [a, Math.max(a, b)];
+}
+const isPeriod = r => r.rule==='monthly' && r.month_day_end!=null;
+// 기간 업무: 그 날이 속한 기간에 이미 체크한 날짜 (없으면 null)
+function periodDoneDate(r, ds){
+  const d = parse(ds), [a, b] = monthSpan(r, d.getFullYear(), d.getMonth());
+  for(let n=a; n<=b; n++){ const x = ymd(new Date(d.getFullYear(), d.getMonth(), n)); if(state.reclogs[x] && state.reclogs[x][r.id]) return x; }
+  return null;
+}
 function occursOn(r, ds){                // 휴일 규칙까지 적용해서 이 날 표시되는가
-  if(!r.active || ds < r.start_date) return false;
+  if(!r.active) return false;
+  if(ds < r.start_date){
+    if(!isPeriod(r)) return false;
+    const d = parse(ds), [, b] = monthSpan(r, d.getFullYear(), d.getMonth());       // 기간 업무는 시작일이 걸친 기간 전체를 표시
+    if(ymd(new Date(d.getFullYear(), d.getMonth(), b)) < r.start_date) return false;
+  }
   if(r.holiday==='keep') return nominal(r, ds);
   if(!isWork(ds)) return false;
+  if(isPeriod(r)) return nominal(r, ds);       // 기간 업무는 휴일만 빼고 표시
   if(nominal(r, ds)) return true;
   if(r.holiday==='before'){ for(let n=addDays(ds,1); !isWork(n); n=addDays(n,1)) if(n>=r.start_date && nominal(r,n)) return true; }
   if(r.holiday==='after'){  for(let n=addDays(ds,-1); !isWork(n); n=addDays(n,-1)) if(n>=r.start_date && nominal(r,n)) return true; }
@@ -1003,8 +1023,9 @@ const HOLIDAY_RULES = { keep:'그대로 표시', skip:'건너뛰기', before:'�
 function ruleText(r){
   let t = r.rule==='daily' ? '매일' : r.rule==='weekdays' ? '평일(월~금)'
         : r.rule==='weekly' ? '매주 ' + [...(r.weekdays||[])].sort((a,b)=>((a+6)%7)-((b+6)%7)).map(i=>DOW[i]).join('·')
-        : '매월 ' + (r.month_day ? r.month_day+'일' : '말일');
-  if(r.holiday==='skip' && r.rule!=='weekdays') t += ' · 휴일 제외';
+        : '매월 ' + (r.month_day ? r.month_day+'일' : '말일') + (isPeriod(r) ? '~' + (r.month_day_end ? r.month_day_end+'일' : '말일') : '');
+  if(r.holiday!=='keep' && isPeriod(r)) t += ' · 휴일 제외';
+  else if(r.holiday==='skip' && r.rule!=='weekdays') t += ' · 휴일 제외';
   if(r.holiday==='before') t += ' · 휴일이면 앞당김';
   if(r.holiday==='after') t += ' · 휴일이면 미룸';
   return t;
@@ -1012,7 +1033,7 @@ function ruleText(r){
 const Recurring = {
   add(f){
     const r = { id:newId(), text:f.text, emoji:f.emoji, rule:f.rule, weekdays:f.weekdays, month_day:f.month_day,
-                holiday:f.holiday, start_date:f.start_date, active:true,
+                month_day_end:f.month_day_end, holiday:f.holiday, start_date:f.start_date, active:true,
                 position:Math.max(-1, ...state.recurring.map(x=>x.position))+1, created_at:new Date().toISOString() };
     state.recurring.push(r);
     const { created_at, ...row } = r;
@@ -1024,8 +1045,9 @@ const Recurring = {
     for(const d in state.reclogs) delete state.reclogs[d][r.id];
     sync(sb.from('recurring').delete().eq('id', r.id));
   },
-  isDone(r, date){ return !!(state.reclogs[date] && state.reclogs[date][r.id]); },
+  isDone(r, date){ return isPeriod(r) ? !!periodDoneDate(r, date) : !!(state.reclogs[date] && state.reclogs[date][r.id]); },
   toggle(r, date){
+    if(isPeriod(r)){ const done = periodDoneDate(r, date); if(done) date = done; }   // 기간 중 어느 날 체크했든 그 기록을 풀기
     const day = (state.reclogs[date] ||= {});
     if(day[r.id]){ const lid = day[r.id]; delete day[r.id]; sync(sb.from('recurring_logs').delete().eq('id', lid)); }
     else { const lid = newId(); day[r.id] = lid; sync(sb.from('recurring_logs').insert({ id:lid, recurring_id:r.id, date })); }
@@ -1382,7 +1404,7 @@ function renderCheckBoard(){
 }
 
 // ---------- 🔁 고정업무 게시판 ----------
-const blankRecForm = () => ({ id:null, text:'', emoji:'', rule:'weekly', weekdays:[1], month_day:25, holiday:'skip', start_date:todayStr() });
+const blankRecForm = () => ({ id:null, text:'', emoji:'', rule:'weekly', weekdays:[1], month_day:25, month_day_end:null, holiday:'skip', start_date:todayStr() });
 function renderRecurringBoard(){
   const today = todayStr();
   const f = (view.recForm ||= blankRecForm());
@@ -1390,6 +1412,16 @@ function renderRecurringBoard(){
     if(f.rule==='weekly' && !f.weekdays.length) return '요일을 하나 이상 골라 주세요';
     const out = []; let d = f.start_date > today ? f.start_date : today;
     const tmp = { ...f, active:true };
+    if(isPeriod(tmp)){                                  // 기간: 달마다 '첫날~끝날'로 보여 줌
+      const st = parse(d);
+      for(let i=0; i<6 && out.length<4; i++){
+        const y = st.getFullYear(), m = st.getMonth()+i, days = [];
+        const [a, b] = monthSpan(tmp, new Date(y, m, 1).getFullYear(), new Date(y, m, 1).getMonth());
+        for(let n=a; n<=b; n++){ const x = ymd(new Date(y, m, n)); if(occursOn(tmp, x)) days.push(x); }   // 진행 중인 기간도 통째로
+        if(days.length) out.push(days.length===1 ? short(days[0]) : `${short(days[0])}~${short(days[days.length-1])}`);
+      }
+      return out.length ? out.join(', ') + ' …' : '해당하는 날이 없어요';
+    }
     for(let i=0; i<400 && out.length<5; i++, d=addDays(d,1)) if(occursOn(tmp, d)) out.push(short(d));
     return out.length ? out.join(', ') + ' …' : '해당하는 날이 없어요';
   })();
@@ -1423,11 +1455,18 @@ function renderRecurringBoard(){
             ${segBtn('daily','매일')}${segBtn('weekdays','평일')}${segBtn('weekly','매주')}${segBtn('monthly','매월')}</div></div>
           ${f.rule==='weekly' ? `<div class="f-row"><span class="f-lab">요일</span><div class="chips">
             ${wdOrder.map(i=>`<button class="chipbtn ${f.weekdays.includes(i)?'on':''} ${i===0?'sun':i===6?'sat':''}" data-rf-wd="${i}">${DOW[i]}</button>`).join('')}</div></div>` : ''}
-          ${f.rule==='monthly' ? `<div class="f-row"><span class="f-lab">날짜</span><select id="rf-mday">
+          ${f.rule==='monthly' ? `<div class="f-row"><span class="f-lab">날짜 · 기간</span><select id="rf-mday">
             ${Array.from({length:31},(_,i)=>i+1).map(n=>`<option value="${n}" ${f.month_day===n?'selected':''}>${n}일</option>`).join('')}
-            <option value="0" ${f.month_day===0?'selected':''}>말일</option></select></div>` : ''}
+            <option value="0" ${f.month_day===0?'selected':''}>말일</option></select>
+            <span class="muted">~</span>
+            <select id="rf-mend" title="끝나는 날 (하루짜리면 '하루만')">
+              <option value="" ${f.month_day_end==null?'selected':''}>하루만</option>
+              ${Array.from({length:31},(_,i)=>i+1).filter(n=>f.month_day && n>f.month_day).map(n=>`<option value="${n}" ${f.month_day_end===n?'selected':''}>${n}일</option>`).join('')}
+              ${f.month_day ? `<option value="0" ${f.month_day_end===0?'selected':''}>말일</option>` : ''}</select>
+            ${f.month_day_end!=null ? '<span class="muted">기간 중 하루만 체크하면 기간 전체가 완료돼요</span>' : ''}</div>` : ''}
           <div class="f-row"><span class="f-lab">주말·공휴일</span><select id="rf-hol">
-            ${Object.entries(HOLIDAY_RULES).map(([k,l])=>`<option value="${k}" ${f.holiday===k?'selected':''}>${l}</option>`).join('')}</select></div>
+            ${Object.entries(isPeriod(f) ? { keep:'그대로 표시', skip:'빼고 표시' } : HOLIDAY_RULES)
+                .map(([k,l])=>`<option value="${k}" ${(isPeriod(f) && f.holiday!=='keep' ? 'skip' : f.holiday)===k?'selected':''}>${l}</option>`).join('')}</select></div>
           <div class="f-row"><span class="f-lab">시작일</span><input type="date" id="rf-start" value="${f.start_date}"></div>
           <div class="f-row"><span class="f-lab">미리보기</span><span class="preview">${preview}</span></div>
         </div>
@@ -2335,7 +2374,7 @@ function onRecurringClick(e){
     if(a==='pause'){ Recurring.update(r, { active:!r.active }); toast(r.active ? `'${r.text}' 다시 시작했어요` : `'${r.text}' 일시중지했어요`); }
     if(a==='del' && confirm(`'${r.text}' 고정업무를 삭제할까요? (완료 기록도 함께 지워져요)`)){ Recurring.remove(r); if(f && f.id===r.id) view.recForm = null; }
     if(a==='edit'){ view.recForm = { id:r.id, text:r.text, emoji:r.emoji, rule:r.rule, weekdays:[...(r.weekdays||[])],
-                                    month_day:r.month_day, holiday:r.holiday, start_date:r.start_date }; main.scrollTo(0,0); }
+                                    month_day:r.month_day, month_day_end:r.month_day_end ?? null, holiday:r.holiday, start_date:r.start_date }; main.scrollTo(0,0); }
     return render();
   }
   const b = el.closest('button'); if(!b || !f) return;
@@ -2351,7 +2390,8 @@ function saveRecForm(){
   if(!f.text){ toast('업무 내용을 입력해 주세요'); return inp.focus(); }
   if(f.rule==='weekly' && !f.weekdays.length) return toast('요일을 하나 이상 골라 주세요');
   const data = { text:f.text, emoji:f.emoji, rule:f.rule, weekdays:f.rule==='weekly' ? [...f.weekdays].sort((a,b)=>a-b) : [],
-                 month_day:f.month_day, holiday:f.holiday, start_date:f.start_date || todayStr() };
+                 month_day:f.month_day, month_day_end:f.rule==='monthly' ? f.month_day_end : null,
+                 holiday:isPeriod(f) && f.holiday!=='keep' ? 'skip' : f.holiday, start_date:f.start_date || todayStr() };
   if(f.id){ const r = state.recurring.find(x=>x.id===f.id); if(r) Recurring.update(r, data); toast('고정업무를 수정했어요'); }
   else { Recurring.add(data); toast(`'${f.text}' 고정업무를 추가했어요 · 달력에 표시돼요`); }
   view.recForm = null; render();
@@ -2474,7 +2514,16 @@ main.addEventListener('input', e=>{
 main.addEventListener('change', e=>{
   if(e.target.id==='bcdate'){ view.bcDate = e.target.value || todayStr(); return; }
   const f = view.recForm;
-  if(f && e.target.id==='rf-mday'){ f.month_day = +e.target.value; return render(); }
+  if(f && e.target.id==='rf-mday'){
+    f.month_day = +e.target.value;
+    if(f.month_day===0 || (f.month_day_end && f.month_day_end <= f.month_day)) f.month_day_end = null;   // 끝일이 시작일보다 앞이면 하루짜리로
+    return render();
+  }
+  if(f && e.target.id==='rf-mend'){
+    f.month_day_end = e.target.value==='' ? null : +e.target.value;
+    if(f.month_day_end!=null && (f.holiday==='before' || f.holiday==='after')) f.holiday = 'skip';
+    return render();
+  }
   if(f && e.target.id==='rf-hol'){ f.holiday = e.target.value; return render(); }
   if(f && e.target.id==='rf-start'){ f.start_date = e.target.value || todayStr(); return render(); }
   if(e.target.id==='secName2'){
