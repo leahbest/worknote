@@ -642,7 +642,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-12';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-13';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
@@ -1740,16 +1740,13 @@ function pickRanges(){
 }
 // 여러 줄에 걸친 범위를 줄(입력칸)마다 나눔
 function splitByBlocks(r, ed){
-  const blk = n => (n.nodeType===1 ? n : n.parentElement).closest('.ce-block');
-  const b1 = blk(r.startContainer), b2 = blk(r.endContainer);
-  if(b1 === b2) return [r];
-  const blocks = [...ed.querySelectorAll('.ce-block')], out = [];
-  for(const b of blocks.slice(blocks.indexOf(b1), blocks.indexOf(b2)+1)) for(const el of editables(b)){
+  const out = [];
+  for(const b of ed.querySelectorAll('.ce-block')) for(const el of editables(b)){
     if(!r.intersectsNode(el)) continue;
     const sub = document.createRange(); sub.selectNodeContents(el);
-    if(el.contains(r.startContainer)) sub.setStart(r.startContainer, r.startOffset);
-    if(el.contains(r.endContainer)) sub.setEnd(r.endContainer, r.endOffset);
-    if(!sub.collapsed) out.push(sub);
+    if(el.contains(r.startContainer)) sub.setStart(r.startContainer, r.startOffset);   // 시작이 이 칸 안이면 거기부터
+    if(el.contains(r.endContainer)) sub.setEnd(r.endContainer, r.endOffset);           // 끝이 이 칸 안이면 거기까지
+    if(!sub.collapsed && sub.toString().length) out.push(sub);
   }
   return out.length ? out : null;
 }
@@ -1768,7 +1765,21 @@ function caretAt(x, y){
   // 숨은 요소에 걸리면: 그 자리 줄의 입력칸 중 가까운 끝(앞/뒤)으로 맞춤
   const under = document.elementsFromPoint(x, y).find(el=>el.matches && el.matches('#editor .ce-block [contenteditable="true"]'))
              || (()=>{ const b = document.elementsFromPoint(x, y).map(el=>el.closest && el.closest('#editor .ce-block')).find(Boolean); return b && editables(b)[0]; })();
-  if(!under) return null;
+  const target = under || rowEditable(y);
+  if(!target) return null;
+  return edgeOf(target, x, y);
+}
+// 화면 높이(y)에 있는 줄의 입력칸 (없으면 가장 가까운 줄)
+function rowEditable(y){
+  const ed = document.getElementById('editor'); if(!ed) return null;
+  let best = null, dist = Infinity;
+  for(const b of ed.querySelectorAll('.ce-block')) for(const el of editables(b)){
+    const r = el.getBoundingClientRect(), d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    if(d < dist){ dist = d; best = el; }
+  }
+  return best;
+}
+function edgeOf(under, x, y){
   const box = under.getBoundingClientRect(), end = x > box.left + box.width/2 || y > box.bottom;
   const rr = document.createRange(); rr.selectNodeContents(under); rr.collapse(!end); return rr;
 }
@@ -1783,25 +1794,51 @@ window.addEventListener('mousedown', e=>{
   if(e.target.closest && (e.target.closest('[data-fmt]') || e.target.closest('#pop') || e.target.closest('.ce-inline-toolbar') || e.target.closest('.ce-popover--inline'))) return;   // 꾸미기 막대·선택 창을 누를 땐 범위 유지
   if(xRange) clearX();
   const ed = document.getElementById('editor');
-  if(e.button!==0 || !ed || !ed.contains(e.target) || !e.target.closest('[contenteditable="true"]')){ xDrag = null; return; }
-  const c = caretAt(e.clientX, e.clientY);
-  xDrag = c ? { node:c.startContainer, off:c.startOffset, block:e.target.closest('.ce-block'), active:false } : null;
-  if(xDrag) document.body.classList.add('xdrag');   // 드래그 중엔 편집기 도구 막대가 위치 계산에 끼지 않게
+  xDrag = null;
+  if(e.button!==0 || !ed || !ed.contains(e.target)) return;
+  const inText = e.target.closest('[contenteditable="true"]');
+  // 편집기 버튼·이미지·그림·파일·표 도구 등은 평소처럼
+  if(!inText && e.target.closest('.ce-toolbar,.ce-popover,.ce-inline-toolbar,.image-tool,.cdx-attaches,.draw,.tc-toolbox,.tc-add-row,.tc-add-column,button,input,textarea,a,select')) return;
+  const c = caretAt(e.clientX, e.clientY); if(!c) return;
+  // Shift+클릭: 지금 커서(또는 선택 시작)부터 누른 곳까지 범위로
+  if(e.shiftKey && inText){
+    const sel = getSelection(), anc = sel.rangeCount && inEditable(sel.anchorNode) ? { node:sel.anchorNode, off:sel.anchorOffset } : lastCaret;
+    if(anc && anc.node.isConnected){
+      const ab = (anc.node.nodeType===1 ? anc.node : anc.node.parentElement).closest('.ce-block');
+      if(ab && ab !== e.target.closest('.ce-block')){
+        e.preventDefault(); e.stopPropagation();
+        setXRange(anc.node, anc.off, c.startContainer, c.startOffset); return;
+      }
+    }
+  }
+  // 왼쪽 여백 등 줄 바깥에서 시작한 경우(margin): 실제로 끌기 시작하면 글자 범위 선택으로 (그냥 클릭은 평소처럼)
+  xDrag = { node:c.startContainer, off:c.startOffset, block:(c.startContainer.nodeType===1 ? c.startContainer : c.startContainer.parentElement).closest('.ce-block'),
+            active:false, margin:!inText, sx:e.clientX, sy:e.clientY };
+  document.body.classList.add('xdrag');                   // 드래그 중엔 편집기 도구 막대가 위치 계산에 끼지 않게
 }, true);
+// 마지막 커서 위치 (Shift+클릭의 시작점)
+let lastCaret = null;
+document.addEventListener('selectionchange', ()=>{ const s2 = getSelection(); if(s2.rangeCount && inEditable(s2.anchorNode)) lastCaret = { node:s2.anchorNode, off:s2.anchorOffset }; });
+function setXRange(n1, o1, n2, o2){
+  const a = document.createRange(); a.setStart(n1, o1);
+  const b = document.createRange(); b.setStart(n2, o2);
+  const r = document.createRange();
+  if(a.compareBoundaryPoints(Range.START_TO_START, b) <= 0){ r.setStart(n1, o1); r.setEnd(n2, o2); } else { r.setStart(n2, o2); r.setEnd(n1, o1); }
+  xRange = r.collapsed ? null : r; showX();
+  const ed = document.getElementById('editor'); if(ed) ed.querySelectorAll('.ce-block--selected').forEach(x=>x.classList.remove('ce-block--selected'));
+}
 window.addEventListener('mousemove', e=>{
   if(!xDrag || !(e.buttons & 1)) return;
   const ed = document.getElementById('editor'); if(!ed) return;
   const over = document.elementFromPoint(e.clientX, e.clientY), blk = over && over.closest('#editor .ce-block');
-  if(!xDrag.active && (!blk || blk===xDrag.block)) return;            // 아직 같은 줄 안이면 평소처럼
+  if(!xDrag.active){
+    if(xDrag.margin){ if(Math.abs(e.clientX-xDrag.sx) + Math.abs(e.clientY-xDrag.sy) < 4) return; }   // 줄 바깥 시작: 조금이라도 끌면 시작
+    else if(!blk || blk===xDrag.block) return;                                                       // 글자 위 시작: 같은 줄 안이면 평소처럼
+  }
   const c = caretAt(e.clientX, e.clientY); if(!c || !ed.contains(c.startContainer)) return;
   xDrag.active = true;
   e.preventDefault(); e.stopPropagation();
-  const a = document.createRange(); a.setStart(xDrag.node, xDrag.off);
-  const r = document.createRange();
-  if(a.compareBoundaryPoints(Range.START_TO_START, c) <= 0){ r.setStart(xDrag.node, xDrag.off); r.setEnd(c.startContainer, c.startOffset); }
-  else { r.setStart(c.startContainer, c.startOffset); r.setEnd(xDrag.node, xDrag.off); }
-  xRange = r; showX();
-  ed.querySelectorAll('.ce-block--selected').forEach(b=>b.classList.remove('ce-block--selected'));
+  setXRange(xDrag.node, xDrag.off, c.startContainer, c.startOffset);
 }, true);
 // 다른 줄로 넘어갈 때 편집기가 줄 단위 선택을 시작하지 않도록 마우스 이동 신호를 막음
 window.addEventListener('mouseover', e=>{
