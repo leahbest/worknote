@@ -559,6 +559,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
+const APP_VERSION = '2026.12.02-2';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
 const TODO_COLS = 'id,date,text,done,emoji,memo,created_at';
@@ -1157,6 +1158,7 @@ function renderSide(){
         <button id="themeBtn" title="테마 전환">${{auto:'🌗 자동',light:'☀️ 라이트',dark:'🌙 다크'}[theme]}</button></div>
       <div class="row"><span class="who" title="로그인한 아이디">👤 ${esc(displayId(user))}</span>
         <button id="logout">로그아웃</button></div>
+      <div class="row" style="font-size:10.5px;opacity:.7">버전 ${APP_VERSION}</div>
     </div>`;
   updateSync();
 }
@@ -1452,7 +1454,8 @@ function renderRecurringBoard(){
             <button class="none ${f.emoji?'':'on'}" data-rf-emoji="">없음</button>
             ${EMOJIS.map(x=>`<button class="${f.emoji===x.e?'on':''}" data-rf-emoji="${x.e}" title="${x.n}">${x.e}</button>`).join('')}</div></div>
           <div class="f-row"><span class="f-lab">반복</span><div class="seg">
-            ${segBtn('daily','매일')}${segBtn('weekdays','평일')}${segBtn('weekly','매주')}${segBtn('monthly','매월')}</div></div>
+            ${segBtn('daily','매일')}${segBtn('weekdays','평일')}${segBtn('weekly','매주')}${segBtn('monthly','매월')}</div>
+            ${f.rule!=='monthly' ? '<span class="muted">💡 <b>매월</b>을 고르면 1일~5일 같은 기간도 정할 수 있어요</span>' : ''}</div>
           ${f.rule==='weekly' ? `<div class="f-row"><span class="f-lab">요일</span><div class="chips">
             ${wdOrder.map(i=>`<button class="chipbtn ${f.weekdays.includes(i)?'on':''} ${i===0?'sun':i===6?'sat':''}" data-rf-wd="${i}">${DOW[i]}</button>`).join('')}</div></div>` : ''}
           ${f.rule==='monthly' ? `<div class="f-row"><span class="f-lab">날짜 · 기간</span><select id="rf-mday">
