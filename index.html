@@ -89,6 +89,18 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 .cell.alldone .prog{color:#3a9a4f;font-weight:500}
 .todos{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto;max-height:220px}
 .todo{display:flex;align-items:flex-start;gap:4px;padding:2px 2px;border-radius:4px;font-size:12.5px;line-height:1.45}
+.todo.tc{background:color-mix(in srgb,var(--tc) 24%,var(--panel));border-left:3px solid var(--tc);border-radius:3px;margin-bottom:2px;padding-left:3px}
+.todo.tc:hover{background:color-mix(in srgb,var(--tc) 36%,var(--panel))}
+.todo.tc.done{background:color-mix(in srgb,var(--tc) 10%,var(--panel))}
+.todo.tc .txt{font-weight:500}
+.drow.tc{border-left:4px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.pop .pop-colors{grid-column:1/-1;display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:4px;padding:6px 4px 2px;font-size:12px;color:var(--muted)}
+.pop .pop-colors .sw{width:24px;height:24px;padding:0;border-radius:50%;background:var(--ec);border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.pop .pop-colors .sw.on{border-color:var(--panel);box-shadow:0 0 0 2px var(--ec)}
+.pop .pop-colors .nc{font-size:11.5px;padding:2px 8px;border:1px solid var(--line-strong);border-radius:12px}
+.color-pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.color-pick .sw{width:26px;height:26px}
+.color-pick .none{font-size:12px;padding:3px 9px;border:1px solid var(--line-strong);border-radius:12px;color:var(--muted)}
 .todo:hover{background:var(--hover)}
 .todo input[type=checkbox]{margin-top:2px;width:13px;height:13px}
 .todo .emo{flex:none;width:18px;text-align:center;font-size:12px;border-radius:3px;line-height:1.45}
@@ -250,6 +262,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
 
 /* ---------- 고정업무 ---------- */
 .todo.rec{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.todo.rec.tc{background:color-mix(in srgb,var(--tc) 24%,var(--panel))}
+.todo.rec.tc.done{background:color-mix(in srgb,var(--tc) 10%,var(--panel))}
 .todo.rec .emo{cursor:default}
 .todo.rec .txt{cursor:default}
 .drow.rec .emo{cursor:default}
@@ -457,6 +471,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;flex:none;width:15px;he
   .prog{display:none}
   .cell .todos{max-height:none;overflow:hidden}
   .todo{font-size:10px;line-height:1.35;padding:0 1px;gap:1px}
+  .todo.tc{border-left-width:2px;padding-left:2px;margin-bottom:1px}
   .todo input[type=checkbox],.todo .del,.todo .mi{display:none}
   .todo .emo{width:auto;font-size:9px}
   .todo .emo.empty{display:none}
@@ -567,10 +582,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const ID_DOMAIN = 'worknote.invalid';
 const ID_RE = /^[a-z0-9._-]{3,20}$/;
 
-const APP_VERSION = '2026.12.02-4';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
+const APP_VERSION = '2026.12.02-5';     // 화면이 최신인지 확인용 (사이드바 맨 아래에 표시)
 const CFG_KEY   = 'worknote.supabase';
 const THEME_KEY = 'worknote.theme';
-const TODO_COLS = 'id,date,text,done,emoji,memo,created_at';
+const TODO_COLS = 'id,date,text,done,emoji,memo,color,created_at';
 
 // ---------- 중요도 이모지 (정렬 우선순위 순) ----------
 const EMOJIS = [
@@ -827,7 +842,7 @@ async function loadRoutines(){
 }
 async function loadRecurring(){
   const { data, error } = await sb.from('recurring')
-    .select('id,text,emoji,rule,weekdays,month_day,month_day_end,holiday,start_date,active,position,created_at').order('position').order('created_at');
+    .select('id,text,emoji,color,rule,weekdays,month_day,month_day_end,holiday,start_date,active,position,created_at').order('position').order('created_at');
   if(error) return reportError(error);
   state.recurring = data;
 }
@@ -908,9 +923,9 @@ function detach(item){
 }
 const Todos = {
   add(date, text, extra={}){
-    const item = { id:newId(), date, text, done:false, emoji:'', memo:'', ...extra, created:Date.now() };
+    const item = { id:newId(), date, text, done:false, emoji:'', memo:'', color:'', ...extra, created:Date.now() };
     (state.todos[date] ||= []).push(item);
-    sync(sb.from('todos').insert({ id:item.id, date, text, emoji:item.emoji, memo:item.memo }));
+    sync(sb.from('todos').insert({ id:item.id, date, text, emoji:item.emoji, memo:item.memo, color:item.color }));
     return item;
   },
   update(item, patch){ Object.assign(item, patch); sync(sb.from('todos').update(patch).eq('id', item.id)); },
@@ -1062,7 +1077,7 @@ function ruleText(r){
 }
 const Recurring = {
   add(f){
-    const r = { id:newId(), text:f.text, emoji:f.emoji, rule:f.rule, weekdays:f.weekdays, month_day:f.month_day,
+    const r = { id:newId(), text:f.text, emoji:f.emoji, color:f.color||'', rule:f.rule, weekdays:f.weekdays, month_day:f.month_day,
                 month_day_end:f.month_day_end, holiday:f.holiday, start_date:f.start_date, active:true,
                 position:Math.max(-1, ...state.recurring.map(x=>x.position))+1, created_at:new Date().toISOString() };
     state.recurring.push(r);
@@ -1195,9 +1210,10 @@ function renderSide(){
 function todoRowCell(t, ds){
   if(view.editing && view.editing.kind==='todo' && view.editing.id===t.id)
     return `<li class="todo"><input type="text" class="edit-in" data-kind="todo" data-date="${ds}" data-id="${t.id}" value="${esc(t.text)}"></li>`;
-  return `<li class="todo ${t.done?'done':''}" data-id="${t.id}" draggable="true">
+  const tc = t.color ? evColor(t.color) : '';
+  return `<li class="todo ${t.done?'done':''} ${tc?'tc':''}" data-id="${t.id}" draggable="true"${tc?` style="--tc:${tc}"`:''}>
     <input type="checkbox" ${t.done?'checked':''} data-act="toggle">
-    <button class="emo ${t.emoji?'':'empty'}" data-act="emoji" title="중요도">${t.emoji||'·'}</button>
+    <button class="emo ${t.emoji?'':'empty'}" data-act="emoji" title="중요도 · 색">${t.emoji||'·'}</button>
     <span class="txt" data-act="edit" title="클릭: 상세·메모 / 더블클릭: 수정 / 끌어서 날짜 이동">${esc(t.text)}</span>
     ${t.memo?`<span class="mi" title="${esc(t.memo)}">≡</span>`:''}
     <button class="del" data-act="del" title="삭제">×</button></li>`;
@@ -1205,7 +1221,8 @@ function todoRowCell(t, ds){
 
 function recRowCell(r, ds){
   const d = Recurring.isDone(r, ds);
-  return `<li class="todo rec ${d?'done':''}" data-recid="${r.id}">
+  const tc = r.color ? evColor(r.color) : '';
+  return `<li class="todo rec ${d?'done':''} ${tc?'tc':''}" data-recid="${r.id}"${tc?` style="--tc:${tc}"`:''}>
     <input type="checkbox" ${d?'checked':''} data-act="rtoggle">
     <span class="emo" title="고정업무">${r.emoji||'🔁'}</span>
     <span class="txt" title="🔁 고정업무 · ${esc(ruleText(r))}">${esc(r.text)}</span></li>`;
@@ -1289,9 +1306,9 @@ function renderCalendar(){
   const ditems = sorted(selTodos).map(t=>{
     const open = view.expanded===t.id;
     return `<li class="ditem ${t.done?'done':''} ${open?'open':''}" data-tid="${t.id}">
-      <div class="drow">
+      <div class="drow ${t.color?'tc':''}"${t.color?` style="--tc:${evColor(t.color)}"`:''}>
         <input type="checkbox" ${t.done?'checked':''} data-tact="toggle">
-        <button class="emo ${t.emoji?'':'empty'}" data-tact="emoji" title="중요도">${t.emoji||'·'}</button>
+        <button class="emo ${t.emoji?'':'empty'}" data-tact="emoji" title="중요도 · 색">${t.emoji||'·'}</button>
         <span class="txt" data-tact="open" title="클릭하여 메모 열기/닫기">${esc(t.text)}</span>
         ${t.memo&&!open?'<span class="mi" title="메모 있음">≡</span>':''}
         ${t.done?'':`<button class="mini" data-tact="carry" title="다음 근무일로 넘기기">→ ${short(nwd)}</button>`}
@@ -1320,7 +1337,7 @@ function renderCalendar(){
       <input type="text" id="dadd" class="dadd" placeholder="＋ 이 날 할 일 추가 (Enter)">
       ${selRecs.length?`<div class="d-sub">🔁 고정업무</div><ul class="dlist">${selRecs.map(r=>{
         const d = Recurring.isDone(r, sel);
-        return `<li class="ditem ${d?'done':''}" data-recid="${r.id}"><div class="drow rec">
+        return `<li class="ditem ${d?'done':''}" data-recid="${r.id}"><div class="drow rec ${r.color?'tc':''}"${r.color?` style="--tc:${evColor(r.color)}"`:''}>
           <input type="checkbox" ${d?'checked':''} data-tact="rtoggle">
           <span class="emo">${r.emoji||'🔁'}</span>
           <span class="txt" style="cursor:default">${esc(r.text)}</span>
@@ -1439,7 +1456,7 @@ function renderCheckBoard(){
 }
 
 // ---------- 🔁 고정업무 게시판 ----------
-const blankRecForm = () => ({ id:null, text:'', emoji:'', rule:'weekly', weekdays:[1], month_day:25, month_day_end:null, holiday:'skip', start_date:todayStr() });
+const blankRecForm = () => ({ id:null, text:'', emoji:'', color:'', rule:'weekly', weekdays:[1], month_day:25, month_day_end:null, holiday:'skip', start_date:todayStr() });
 let recAheadLoaded = false;
 async function loadRecLogsAhead(){
   recAheadLoaded = true;
@@ -1498,6 +1515,10 @@ function renderRecurringBoard(){
           <div class="f-row"><span class="f-lab">중요도</span><div class="emo-pick">
             <button class="none ${f.emoji?'':'on'}" data-rf-emoji="">없음</button>
             ${EMOJIS.map(x=>`<button class="${f.emoji===x.e?'on':''}" data-rf-emoji="${x.e}" title="${x.n}">${x.e}</button>`).join('')}</div></div>
+          <div class="f-row"><span class="f-lab">색상</span><div class="color-pick">
+            <button class="none ${f.color?'':'on'}" data-rf-color="">없음</button>
+            ${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button class="sw ${f.color===k?'on':''}" data-rf-color="${k}" style="--ec:${c}" title="${n}"></button>`).join('')}
+            <span class="muted">달력에 이 색 막대로 표시돼요</span></div></div>
           <div class="f-row"><span class="f-lab">반복</span><div class="seg">
             ${segBtn('daily','매일')}${segBtn('weekdays','평일')}${segBtn('weekly','매주')}${segBtn('monthly','매월')}</div>
             ${f.rule!=='monthly' ? '<span class="muted">💡 <b>매월</b>을 고르면 1일~5일 같은 기간도 정할 수 있어요</span>' : ''}</div>
@@ -2423,7 +2444,7 @@ function onRecurringClick(e){
     if(a==='toggle'){ const tg = el.dataset.target || today; Recurring.toggle(r, tg); if(tg!==today && Recurring.isDone(r, tg)) toast(`'${r.text}' ${short(tg)} 차례를 미리 완료했어요`); }
     if(a==='pause'){ Recurring.update(r, { active:!r.active }); toast(r.active ? `'${r.text}' 다시 시작했어요` : `'${r.text}' 일시중지했어요`); }
     if(a==='del' && confirm(`'${r.text}' 고정업무를 삭제할까요? (완료 기록도 함께 지워져요)`)){ Recurring.remove(r); if(f && f.id===r.id) view.recForm = null; }
-    if(a==='edit'){ view.recForm = { id:r.id, text:r.text, emoji:r.emoji, rule:r.rule, weekdays:[...(r.weekdays||[])],
+    if(a==='edit'){ view.recForm = { id:r.id, text:r.text, emoji:r.emoji, color:r.color||'', rule:r.rule, weekdays:[...(r.weekdays||[])],
                                     month_day:r.month_day, month_day_end:r.month_day_end ?? null, holiday:r.holiday, start_date:r.start_date }; main.scrollTo(0,0); }
     return render();
   }
@@ -2431,6 +2452,7 @@ function onRecurringClick(e){
   if(b.dataset.rfRule){ f.rule = b.dataset.rfRule; f.holiday = f.rule==='monthly' ? 'before' : 'skip'; if(f.rule==='weekly' && !f.weekdays.length) f.weekdays = [1]; return render(); }
   if(b.dataset.rfWd !== undefined){ const i = +b.dataset.rfWd; f.weekdays = f.weekdays.includes(i) ? f.weekdays.filter(x=>x!==i) : [...f.weekdays, i]; return render(); }
   if(b.dataset.rfEmoji !== undefined){ f.emoji = b.dataset.rfEmoji; return render(); }
+  if(b.dataset.rfColor !== undefined){ f.color = b.dataset.rfColor; return render(); }
   if(b.id==='rf-save') return saveRecForm();
   if(b.id==='rf-cancel'){ view.recForm = null; return render(); }
 }
@@ -2439,7 +2461,7 @@ function saveRecForm(){
   f.text = inp.value.trim();
   if(!f.text){ toast('업무 내용을 입력해 주세요'); return inp.focus(); }
   if(f.rule==='weekly' && !f.weekdays.length) return toast('요일을 하나 이상 골라 주세요');
-  const data = { text:f.text, emoji:f.emoji, rule:f.rule, weekdays:f.rule==='weekly' ? [...f.weekdays].sort((a,b)=>a-b) : [],
+  const data = { text:f.text, emoji:f.emoji, color:f.color||'', rule:f.rule, weekdays:f.rule==='weekly' ? [...f.weekdays].sort((a,b)=>a-b) : [],
                  month_day:f.month_day, month_day_end:f.rule==='monthly' ? f.month_day_end : null,
                  holiday:isPeriod(f) && f.holiday!=='keep' ? 'skip' : f.holiday, start_date:f.start_date || todayStr() };
   if(f.id){ const r = state.recurring.find(x=>x.id===f.id); if(r) Recurring.update(r, data); toast('고정업무를 수정했어요'); }
@@ -2617,7 +2639,7 @@ main.addEventListener('drop', e=>{
   e.preventDefault();
   const to = cell.dataset.date, t = findTodo(drag.date, drag.id), copy = isCopy(e);
   drag = null;
-  if(t && copy) Todos.add(to, t.text, {emoji:t.emoji||'', memo:t.memo||''});
+  if(t && copy) Todos.add(to, t.text, {emoji:t.emoji||'', memo:t.memo||'', color:t.color||''});
   else if(t && to!==t.date) Todos.move(t, to);
   if(t){ view.selected = to; if(copy) toast(`'${t.text}'을(를) ${short(to)}에 복사했어요`); }
   render();
@@ -2646,9 +2668,11 @@ function openSecPop(btn, s){
 }
 function openPop(btn, date, id){
   popTarget = {date,id};
-  const cur = findTodo(date,id).emoji;
+  const t0 = findTodo(date,id), cur = t0.emoji, curC = t0.color || '';
   pop.innerHTML = EMOJIS.map(x=>`<button data-e="${x.e}" class="${cur===x.e?'on':''}">${x.e} ${x.n}</button>`).join('')
-    + `<button class="none" data-e="">중요도 없음</button>`;
+    + `<button class="none" data-e="">중요도 없음</button>`
+    + `<div class="pop-colors">색 ${Object.entries(EV_COLORS).map(([k,[c,n]])=>`<button class="sw ${curC===k?'on':''}" data-tc="${k}" style="--ec:${c}" title="${n}"></button>`).join('')}
+       ${curC ? '<button class="nc" data-tc="">색 없음</button>' : ''}</div>`;
   pop.style.gridTemplateColumns = '';
   placePop(btn);
 }
@@ -2659,6 +2683,12 @@ function placePop(btn){
   pop.style.top  = (r.bottom + ph + 8 > innerHeight ? r.top - ph - 4 : r.bottom + 4) + 'px';
 }
 pop.addEventListener('click', e=>{
+  const cb = e.target.closest('[data-tc]');
+  if(cb && popTarget && popTarget.id){                 // 할 일 색
+    const t = findTodo(popTarget.date, popTarget.id);
+    if(t) Todos.update(t, { color:cb.dataset.tc });
+    pop.hidden = true; popTarget = null; render(); return;
+  }
   const b = e.target.closest('[data-e]'); if(!b||!popTarget) return;
   if(popTarget.day){ DayColors.set(popTarget.day, b.dataset.e || null); pop.hidden = true; popTarget = null; render(); return; }
   if(popTarget.sec){

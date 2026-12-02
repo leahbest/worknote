@@ -16,6 +16,8 @@ create table if not exists public.todos (
   created_at  timestamptz not null default now()
 );
 create index if not exists todos_user_date_idx on public.todos (user_id, date);
+-- 항목별 색 (달력에서 색 막대로 표시). '' = 색 없음
+alter table public.todos add column if not exists color text not null default '';
 
 -- ---------- 날짜별 체크리스트 (달력 하단) ----------
 create table if not exists public.checklists (
@@ -81,6 +83,7 @@ create table if not exists public.recurring (
 create index if not exists recurring_user_idx on public.recurring (user_id);
 -- 매월 기간 반복 (예: 매월 1일~5일). 비우면(null) 하루짜리, 0 = 말일
 alter table public.recurring add column if not exists month_day_end integer;
+alter table public.recurring add column if not exists color text not null default '';
 
 -- ---------- 고정업무 날짜별 완료 기록 ----------
 create table if not exists public.recurring_logs (
